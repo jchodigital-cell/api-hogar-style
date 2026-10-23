@@ -1,0 +1,330 @@
+{
+  "info": {
+    "name": "API Miscelánea Hogar Style - Control de Inventarios",
+    "_postman_id": "hogar-style-api-collection-001",
+    "description": "Colección de Postman para probar la API REST del Sistema de Control de Inventarios - Miscelánea Hogar Style.\n\nIncluye:\n- Autenticación (registro e inicio de sesión)\n- Gestión de productos (registrar, actualizar, eliminar, listar)\n- Gestión de inventario (entrada, salida, consultar actual)\n- Alertas y reportes (configurar alerta, ver activas, reporte inventario, reporte más vendidos)\n\nBase URL: http://localhost:3000\n\n📋 Pasos para usar:\n1. Importa esta colección en Postman.\n2. Configura la variable de entorno 'baseUrl' = http://localhost:3000.\n3. Ejecuta primero POST /api/auth/register para crear un usuario.\n4. Ejecuta POST /api/auth/login para obtener un token JWT.\n5. Usa el token en el encabezado Authorization: Bearer <token> para las rutas protegidas.\n6. Importa database/schema.sql en phpMyAdmin (XAMPP) antes de probar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "🔐 Autenticación",
+      "item": [
+        {
+          "name": "Registro de usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@email.com\",\n  \"usuario\": \"juanp\",\n  \"password\": \"123456\",\n  \"rol\": \"vendedor\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Registra un nuevo usuario. Campos requeridos: nombre, email, usuario, password."
+          }
+        },
+        {
+          "name": "Inicio de sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Autentica usuario y contraseña. Si es correcto devuelve mensaje de autenticación satisfactoria y un token JWT.\nEn caso contrario devuelve error en la autenticación.\n\n💡 Copia el 'token' de la respuesta y configúralo en la variable de entorno 'token'."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Gestión de Productos",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "productos"]
+            },
+            "description": "Lista todos los productos activos del catálogo."
+          }
+        },
+        {
+          "name": "Registrar producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PROD-006\",\n  \"nombre\": \"Jabón para Platos 750ml\",\n  \"descripcion\": \"Jabón líquido concentrado para lavar trastes\",\n  \"categoria\": \"Limpieza\",\n  \"precio_unitario\": 3.20,\n  \"stock_actual\": 20,\n  \"stock_minimo\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/productos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "productos"]
+            },
+            "description": "Registra un nuevo producto en el inventario. Requieren token JWT."
+          }
+        },
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jabón para Platos 750ml (Actualizado)\",\n  \"precio_unitario\": 3.50,\n  \"stock_minimo\": 8\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "productos", "1"]
+            },
+            "description": "Actualiza un producto existente por su ID. Cambia solo los campos que envíes. Requiere token JWT."
+          }
+        },
+        {
+          "name": "Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/productos/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "productos", "1"]
+            },
+            "description": "Elimina lógicamente un producto (cambia estado a inactivo). Requiere token JWT."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📥 Gestión de Inventario",
+      "item": [
+        {
+          "name": "Registrar entrada de producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producto_id\": 1,\n  \"cantidad\": 10,\n  \"motivo\": \"Compra al proveedor\",\n  \"usuario_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/inventario/entrada",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "inventario", "entrada"]
+            },
+            "description": "Registra una entrada de producto (aumenta el stock). Requiere token JWT."
+          }
+        },
+        {
+          "name": "Registrar salida de producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producto_id\": 1,\n  \"cantidad\": 3,\n  \"motivo\": \"Venta a cliente\",\n  \"usuario_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/inventario/salida",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "inventario", "salida"]
+            },
+            "description": "Registra una salida de producto (disminuye el stock). Valida stock suficiente. Requiere token JWT."
+          }
+        },
+        {
+          "name": "Consultar inventario actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/inventario/actual",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "inventario", "actual"]
+            },
+            "description": "Consulta el inventario actual de todos los productos, indicando cuáles están bajo stock mínimo. Requiere token JWT."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚨 Alertas y Reportes",
+      "item": [
+        {
+          "name": "Configurar alerta de inventario mínimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"producto_id\": 2,\n  \"stock_minimo\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/alertas/configurar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "alertas", "configurar"]
+            },
+            "description": "Configura el stock mínimo de un producto y genera una alerta si ya está por debajo. Requiere token JWT."
+          }
+        },
+        {
+          "name": "Ver alertas activas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/alertas/activas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "alertas", "activas"]
+            },
+            "description": "Lista todas las alertas de inventario activas (productos con stock bajo su mínimo). Requiere token JWT."
+          }
+        },
+        {
+          "name": "Generar reporte de inventario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reportes/inventario",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reportes", "inventario"]
+            },
+            "description": "Genera un reporte completo del inventario con valor total y estado de cada producto. Requiere token JWT."
+          }
+        },
+        {
+          "name": "Generar reporte de productos más vendidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reportes/mas-vendidos?dias=30",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reportes", "mas-vendidos"],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Genera un reporte de los productos más vendidos basado en salidas de inventario de los últimos N días. Requiere token JWT."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
