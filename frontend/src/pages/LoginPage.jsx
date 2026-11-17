@@ -10,7 +10,6 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Boxes,
-  CheckCircle2,
   Eye,
   EyeOff,
   LockKeyhole,
@@ -21,7 +20,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { obtenerMensajeError } from '../config/api';
-import { SENA_EVIDENCE } from '../config/constants';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import Button from '../components/ui/Button';
 
@@ -129,11 +127,6 @@ export default function LoginPage() {
               Acceso seguro con roles y token JWT
             </li>
           </ul>
-
-          <div className="login-hero__footer">
-            <CheckCircle2 size={16} aria-hidden="true" />
-            Evidencia {SENA_EVIDENCE} · React JS + API REST + MySQL
-          </div>
         </div>
 
         <div className="login-hero__decoration" aria-hidden="true">

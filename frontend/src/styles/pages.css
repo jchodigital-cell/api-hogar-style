@@ -95,23 +95,6 @@
   color: #58d68d;
 }
 
-.login-hero__footer {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 42px;
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.62);
-  font-size: var(--text-xs);
-}
-
-.login-hero__footer svg {
-  color: #58d68d;
-}
-
 .login-hero__decoration {
   position: absolute;
   inset: 0;
@@ -1419,10 +1402,6 @@ html[data-density='compact'] .stat-card {
     display: none;
   }
 
-  .login-hero__footer {
-    margin-top: 26px;
-  }
-
   .login-panel {
     padding: 40px var(--space-5) 56px;
   }
@@ -1458,10 +1437,6 @@ html[data-density='compact'] .stat-card {
   .login-hero__description {
     margin-top: 12px;
     font-size: var(--text-sm);
-  }
-
-  .login-hero__footer {
-    display: none;
   }
 
   .login-panel {
