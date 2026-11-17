@@ -1,0 +1,104 @@
+/**
+ * src/styles/tokens.css
+ *
+ * Variables de diseño del sistema. La paleta institucional solicitada se
+ * declara aquí y se reutiliza en todos los componentes:
+ *   #2C3E50 (azul petróleo)  #FFFFFF (blanco)
+ *   #27AE60 (verde éxito)    #E74C3C (rojo alerta)
+ *   #7F8C8D (gris neutro)
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Paleta institucional */
+  --color-primary: #2c3e50;
+  --color-white: #ffffff;
+  --color-success: #27ae60;
+  --color-danger: #e74c3c;
+  --color-muted: #7f8c8d;
+
+  /* Variantes derivadas de la paleta */
+  --color-primary-dark: #1f2d3a;
+  --color-primary-darker: #16212b;
+  --color-primary-light: #3d566e;
+  --color-primary-soft: #eef2f6;
+
+  --color-success-dark: #1e8449;
+  --color-success-soft: #eafaf1;
+
+  --color-danger-dark: #c0392b;
+  --color-danger-soft: #fdedec;
+
+  --color-warning: #f39c12;
+  --color-warning-dark: #b9770e;
+  --color-warning-soft: #fef5e7;
+
+  --color-info: #2980b9;
+  --color-info-dark: #21618c;
+  --color-info-soft: #eaf2f8;
+
+  /* Superficies y texto */
+  --bg-app: #f4f6f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f2f5f8;
+  --border-color: #e3e8ee;
+  --border-strong: #d4dbe3;
+  --text-primary: #2c3e50;
+  --text-secondary: #5d6d7e;
+  --text-muted: #7f8c8d;
+  --text-inverse: #ffffff;
+
+  /* Tipografía */
+  --font-sans: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'SFMono-Regular', monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.82rem;
+  --text-base: 0.92rem;
+  --text-md: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.2rem;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  /* Bordes y sombras */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(44, 62, 80, 0.06);
+  --shadow-sm: 0 2px 8px rgba(44, 62, 80, 0.07);
+  --shadow-md: 0 8px 24px rgba(44, 62, 80, 0.09);
+  --shadow-lg: 0 18px 48px rgba(22, 33, 43, 0.18);
+
+  /* Estructura */
+  --sidebar-width: 264px;
+  --topbar-height: 76px;
+  --content-max: 1440px;
+
+  /* Movimiento */
+  --transition-fast: 140ms ease;
+  --transition-base: 220ms ease;
+
+  /* Capas */
+  --z-sidebar: 60;
+  --z-overlay: 55;
+  --z-topbar: 50;
+  --z-modal: 100;
+  --z-toast: 120;
+}

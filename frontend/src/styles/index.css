@@ -1,0 +1,12 @@
+/**
+ * src/styles/index.css
+ *
+ * Punto único de importación del sistema de diseño. El orden importa:
+ * primero los tokens, luego el reset y al final la composición de páginas.
+ */
+
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './pages.css';
