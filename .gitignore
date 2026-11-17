@@ -1,8 +1,13 @@
 # Dependencias
 node_modules/
 
-# Variables de entorno
+# Compilados del Front-End
+frontend/dist/
+
+# Variables de entorno y secretos
 .env
+.env.*
+!.env.example
 
 # Logs
 *.log

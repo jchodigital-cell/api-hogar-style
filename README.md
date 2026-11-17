@@ -1,24 +1,29 @@
-# 🏪 API REST - Sistema de Control de Inventarios
+# 🏪 Sistema de Control de Inventarios — API REST + Front-End React
 ## Miscelánea Hogar Style
 
-API REST desarrollada en **Node.js** con **Express.js** y base de datos **MySQL** (XAMPP), diseñada para el proyecto formativo "Construcción API o un endpoint".
+Sistema completo para el proyecto formativo de **Miscelánea Hogar Style**: una **API REST** desarrollada en **Node.js** con **Express.js** y **MySQL** (XAMPP), y un **Front-End en React JS** (Vite + React Router + Axios) que consume esa API.
+
+> **Evidencias SENA:**
+> - Construcción de API o endpoint.
+> - **GA7-220501096-AA4-EV03** — Construcción del Front-End con React JS.
 
 ---
 
 ## 📋 Tabla de Contenidos
 
 1. [Descripción del proyecto](#descripción)
-2. [Funcionalidades incluidas](#funcionalidades)
-3. [Requisitos previos](#requisitos-previos)
-4. [Instalación y configuración](#instalación-y-configuración)
-5. [Base de datos MySQL (XAMPP)](#base-de-datos)
-6. [Variables de entorno](#variables-de-entorno)
-7. [Endpoints de la API](#endpoints-de-la-api)
-8. [Colección de Postman](#colección-de-postman)
-9. [Ejemplos de uso en Postman](#ejemplos-de-uso-en-postman)
+2. [Funcionalidades incluidas](#funcionalidades-incluidas)
+3. [Front-End React JS](#front-end-react-js)
+4. [Requisitos previos](#requisitos-previos)
+5. [Instalación y configuración](#instalación-y-configuración)
+6. [Base de datos MySQL (XAMPP)](#base-de-datos-mysql-xampp)
+7. [Variables de entorno](#variables-de-entorno)
+8. [Endpoints de la API](#endpoints-de-la-api)
+9. [Colección de Postman](#colección-de-postman)
 10. [Estructura del proyecto](#estructura-del-proyecto)
-11. [Control de versiones (GitHub)](#control-de-versiones-github)
-12. [Autor y licencia](#autor-y-licencia)
+11. [Documentación y capturas](#documentación-y-capturas)
+12. [Control de versiones (GitHub)](#control-de-versiones-github)
+13. [Autor y licencia](#autor-y-licencia)
 
 ---
 
@@ -50,8 +55,75 @@ Esta API implementa los servicios necesarios para el **Sistema de Control de Inv
 | **Alertas y Reportes** | Ver alertas activas | `/api/alertas/activas` | GET |
 | **Alertas y Reportes** | Reporte de inventario | `/api/reportes/inventario` | GET |
 | **Alertas y Reportes** | Reporte productos más vendidos | `/api/reportes/mas-vendidos` | GET |
+| **Alertas y Reportes** | Resolver alerta manualmente | `/api/alertas/:id/resolver` | PUT |
+| **Categorías** | Listar categorías (derivadas) | `/api/categorias` | GET |
+| **Categorías** | Renombrar categoría | `/api/categorias/:nombre` | PUT |
+| **Categorías** | Eliminar categoría | `/api/categorias/:nombre` | DELETE |
+| **Inventario** | Historial de movimientos | `/api/inventario/movimientos` | GET |
+| **Usuarios** | Listar / crear / actualizar / eliminar | `/api/usuarios` | GET, POST, PUT, DELETE |
+| **Sistema** | Verificación de API y MySQL | `/api/health` | GET |
 
-> 🔐 Las rutas protegidas requieren un **token JWT** obtenido tras iniciar sesión correctamente. Se envía en el encabezado `Authorization: Bearer <token>`.
+> 🔐 Las rutas protegidas requieren un **token JWT** obtenido tras iniciar sesión correctamente. Se envía en el encabezado `Authorization: Bearer <token>`. Las operaciones administrativas de usuarios y categorías exigen el rol **administrador**; las escrituras de productos e inventario se validan con `middleware/roleMiddleware.js` según la matriz de roles.
+
+---
+
+## 🖥️ Front-End React JS
+
+La carpeta [`frontend/`](frontend/) contiene el cliente web de la evidencia **GA7-220501096-AA4-EV03**, construido con **React JS 18 + Vite + React Router 6 + Axios**. Consume exclusivamente la API REST de este repositorio; no reemplaza el backend ni contiene credenciales de MySQL.
+
+### Módulos implementados
+
+| Módulo | Ruta | Funcionalidad |
+|---|---|---|
+| Login | `/login` | Autenticación JWT con accesos de demostración |
+| Dashboard | `/dashboard` | Indicadores, distribución por categoría, alertas, movimientos y más vendidos |
+| Productos | `/productos` | CRUD, búsqueda, filtros, orden, paginación y CSV |
+| Categorías | `/categorias` | Categorías derivadas de productos: renombrar y eliminar |
+| Existencias | `/inventario` | Stock actual e historial de movimientos |
+| Entradas / Salidas | `/inventario/entradas`, `/inventario/salidas` | Movimientos con validación y confirmación |
+| Alertas | `/alertas` | Productos bajo mínimo, alertas activas y umbrales |
+| Reportes | `/reportes` | Inventario y más vendidos, CSV e impresión |
+| Usuarios | `/usuarios` | Administración de cuentas y roles (solo administrador) |
+| Configuración | `/configuracion` | Estado de API/MySQL, sesión y preferencias |
+
+Incluye rutas protegidas por sesión y por rol, páginas 403/404, diseño responsivo, notificaciones, validaciones y estilos de impresión. La matriz de permisos está en `frontend/src/config/permissions.js` y se refuerza en el backend con `middleware/roleMiddleware.js`.
+
+### Inicio rápido del Front-End
+
+Con el backend y MySQL en ejecución:
+
+```bash
+cd frontend
+npm install
+copy .env.example .env
+npm run dev
+```
+
+Abrir **http://localhost:5173** e ingresar con:
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin` | `admin123` | administrador |
+| `vendedor1` | `vendedor123` | vendedor |
+
+Para producción:
+
+```bash
+npm run build
+npm run preview
+```
+
+Documentación detallada: [`frontend/README.md`](frontend/README.md).
+
+### Identidad visual
+
+| Color | Código | Uso |
+|---|---|---|
+| Azul corporativo | `#2C3E50` | Sidebar, topbar y títulos |
+| Blanco | `#FFFFFF` | Superficies y tarjetas |
+| Verde | `#27AE60` | Acciones afirmativas y stock disponible |
+| Rojo | `#E74C3C` | Errores, stock bajo y eliminación |
+| Gris | `#7F8C8D` | Texto secundario y metadatos |
 
 ---
 
@@ -376,34 +448,63 @@ Crea un entorno con estas variables:
 
 ## 📁 Estructura del proyecto
 
-```
+```text
 Web_API_Hogar_Style/
-├── .env.example              # Ejemplo de variables de entorno
-├ .gitignore                  # Archivos ignorados por Git
-├── package.json              # Dependencias y scripts de Node.js
-├── README.md                 # Esta documentación
-├── server.js                 # Punto de entrada de la API
+├── .env.example                    # Ejemplo de variables de entorno del backend
+├── .gitignore                      # Archivos ignorados por Git
+├── package.json                    # Dependencias y scripts del backend
+├── README.md                       # Documentación general
+├── server.js                       # Punto de entrada de la API
 ├── config/
-│   └── db.js                 # Conexión a MySQL (pool de conexiones)
+│   └── db.js                       # Conexión a MySQL (pool de conexiones)
 ├── controllers/
-│   ├── authController.js     # Registro y login
-│   ├── productController.js  # CRUD de productos
-│   ├── inventoryController.js# Entradas, salidas, consulta inventario
-│   └── alertsReportsController.js # Alertas y reportes
+│   ├── authController.js           # Registro y login
+│   ├── productController.js        # CRUD de productos
+│   ├── inventoryController.js      # Entradas, salidas y alertas automáticas
+│   ├── movementController.js       # Historial de movimientos
+│   ├── alertsReportsController.js  # Alertas y reportes
+│   ├── alertController.js          # Resolución manual de alertas
+│   ├── categoryController.js       # Categorías derivadas de productos
+│   └── userController.js           # Administración de usuarios
 ├── middleware/
-│   └── authMiddleware.js     # Verificación de token JWT
+│   ├── authMiddleware.js           # Verificación de token JWT
+│   └── roleMiddleware.js           # Autorización por roles
 ├── routes/
 │   ├── authRoutes.js
 │   ├── productRoutes.js
 │   ├── inventoryRoutes.js
-│   └── alertsReportsRoutes.js
+│   ├── alertsReportsRoutes.js
+│   ├── categoryRoutes.js
+│   └── userRoutes.js
 ├── database/
-│   └── schema.sql            # Esquema SQL de MySQL (XAMPP)
-└── postman/
-    └── Hogar_Style_API.postman_collection.json  # Colección para Postman
+│   └── schema.sql                  # Esquema SQL de MySQL (XAMPP)
+├── postman/
+│   └── Hogar_Style_API.postman_collection.json
+├── frontend/                       # Cliente React JS (GA7-220501096-AA4-EV03)
+│   ├── src/
+│   │   ├── components/             # UI reutilizable y layout
+│   │   ├── pages/                  # Módulos funcionales
+│   │   ├── services/               # Consumo de la API con Axios
+│   │   ├── hooks/, context/, config/, utils/, styles/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── vite.config.js
+│   ├── package.json
+│   └── README.md
+└── docs/
+    ├── INFORME_TECNICO_GA7-220501096-AA4-EV03.md
+    └── capturas/                   # Evidencias gráficas
 ```
 
 Todos los archivos de código contienen **comentarios explicativos** en español.
+
+---
+
+## 📚 Documentación y capturas
+
+- **Informe técnico de la evidencia GA7-220501096-AA4-EV03:** [`docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md`](docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md)
+- **Capturas de pantalla:** [`docs/capturas/`](docs/capturas/)
+- **Documentación del Front-End:** [`frontend/README.md`](frontend/README.md)
 
 ---
 
@@ -451,9 +552,16 @@ git push -u origin main
 - [x] Alertas de inventario mínimo
 - [x] Reportes (inventario, productos más vendidos)
 - [x] Autenticación con JWT para rutas protegidas
-- [x] Código con comentarios en español
+- [x] **Front-End en React JS con Vite, React Router y Axios**
+- [x] **Módulos de login, dashboard, productos, categorías, inventario, alertas, reportes y usuarios**
+- [x] **Rutas protegidas por sesión y por rol (403/404)**
+- [x] **Diseño responsivo con la identidad visual de Hogar Style**
+- [x] **Consumo real de la API REST, sin datos simulados ni credenciales de MySQL en el cliente**
+- [x] **Validaciones, estados de carga, confirmaciones y manejo de errores**
+- [x] **Capturas de pantalla e informe técnico en `docs/`**
+- [x] Código con comentarios en español y JSDoc en módulos reutilizables
 - [x] Colección de Postman incluida
-- [x] Documentación completa (README.md)
+- [x] Documentación completa (README raíz y README del Front-End)
 - [x] Archivos listos para versionar en GitHub
 
 ---
@@ -462,7 +570,7 @@ git push -u origin main
 
 **Proyecto formativo:** Sistema de Control de Inventarios - Miscelánea Hogar Style
 
-**Tecnologías:** Node.js, Express.js, MySQL, JWT, bcrypt, Postman, GitHub.
+**Tecnologías:** Node.js, Express.js, MySQL, JWT, bcrypt, React JS, Vite, React Router, Axios, Postman y GitHub.
 
 **Licencia:** MIT
 
