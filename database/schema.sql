@@ -90,11 +90,11 @@ CREATE INDEX idx_productos_categoria ON productos(categoria);
 
 -- Usuario administrador (contraseña: admin123 -> hasheada con bcrypt)
 INSERT INTO usuarios (nombre, email, usuario, password, rol) VALUES
-('Administrador Sistema', 'admin@hogarstyle.com', 'admin', '$2a$10$K7xL8mN2pQ4rS6tU8vW0xY1zA3bC5dE7fG9hI0jK2lM4nO6pQ8rS', 'administrador');
+('Administrador Sistema', 'admin@hogarstyle.com', 'admin', '$2a$10$BeW3NqxcLvKYwd9tmcBNZudAZhDqpzLF85gYQRoRxzYcSlbr1xC.u', 'administrador');
 
 -- Usuario vendedor (contraseña: vendedor123 -> hasheada con bcrypt)
 INSERT INTO usuarios (nombre, email, usuario, password, rol) VALUES
-('Vendedor Tienda', 'vendedor@hogarstyle.com', 'vendedor1', '$2a$10$K7xL8mN2pQ4rS6tU8vW0xY1zA3bC5dE7fG9hI0jK2lM4nO6pQ8rS', 'vendedor');
+('Vendedor Tienda', 'vendedor@hogarstyle.com', 'vendedor1', '$2a$10$JixPrXpKQ4aUCw7DOauuGuAxvILia8/cHZd8r9J.49p2gRFgckwo.', 'vendedor');
 
 -- Productos de ejemplo
 INSERT INTO productos (codigo, nombre, descripcion, categoria, precio_unitario, stock_actual, stock_minimo, estado) VALUES

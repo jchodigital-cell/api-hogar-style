@@ -61,6 +61,22 @@ async function registrarEntrada(req, res) {
       [cantidad, producto_id]
     );
 
+    // Sincronización de alertas: si con la entrada el producto supera su
+    // stock mínimo, las alertas activas se marcan como resueltas.
+    const [stockActualizado] = await conexion.query(
+      'SELECT stock_actual, stock_minimo FROM productos WHERE id = ?',
+      [producto_id]
+    );
+
+    if (stockActualizado[0].stock_actual > stockActualizado[0].stock_minimo) {
+      await conexion.query(
+        `UPDATE alertas_inventario
+         SET estado = 'resuelta', fecha_resolucion = NOW()
+         WHERE producto_id = ? AND estado = 'activa'`,
+        [producto_id]
+      );
+    }
+
     // Registrar el movimiento de inventario
     await conexion.query(
       `INSERT INTO movimientos_inventario (producto_id, tipo, cantidad, motivo, usuario_id, fecha)
@@ -149,6 +165,32 @@ async function registrarSalida(req, res) {
       'UPDATE productos SET stock_actual = stock_actual - ? WHERE id = ?',
       [cantidad, producto_id]
     );
+
+    // Alertas automáticas de stock mínimo: si la salida deja el producto en o
+    // por debajo de su mínimo, se crea una alerta activa (si no existía ya).
+    const [stockActualizado] = await conexion.query(
+      'SELECT stock_actual, stock_minimo FROM productos WHERE id = ?',
+      [producto_id]
+    );
+
+    if (stockActualizado[0].stock_actual <= stockActualizado[0].stock_minimo) {
+      const [alertaExistente] = await conexion.query(
+        `SELECT id FROM alertas_inventario
+         WHERE producto_id = ? AND estado = 'activa'`,
+        [producto_id]
+      );
+
+      if (alertaExistente.length === 0) {
+        await conexion.query(
+          `INSERT INTO alertas_inventario (producto_id, tipo, mensaje, estado, fecha_creacion)
+           VALUES (?, 'stock_minimo', ?, 'activa', NOW())`,
+          [
+            producto_id,
+            `El producto "${producto[0].nombre}" tiene stock bajo (${stockActualizado[0].stock_actual} <= ${stockActualizado[0].stock_minimo}).`
+          ]
+        );
+      }
+    }
 
     // Registrar el movimiento de inventario
     await conexion.query(

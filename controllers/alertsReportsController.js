@@ -126,7 +126,12 @@ async function generarReporteInventario(req, res) {
     const resumen = {
       total_productos: productos.length,
       bajo_stock: productos.filter(p => p.estado === 'BAJO STOCK').length,
-      valor_total_inventario: productos.reduce((sum, p) => sum + (p.valor_total_inventario || 0), 0)
+      // MySQL devuelve DECIMAL como string; se convierte a número para evitar
+      // que la suma concatene valores en lugar de totalizarlos.
+      valor_total_inventario: productos.reduce(
+        (sum, p) => sum + Number(p.valor_total_inventario || 0),
+        0
+      )
     };
 
     res.json({
@@ -167,7 +172,7 @@ async function generarReporteMasVendidos(req, res) {
 
     res.json({
       error: false,
-      mensaje: `Reporte de productos más vendidos (últimos ${días} días) generado satisfactoriamente.`,
+      mensaje: `Reporte de productos más vendidos (últimos ${dias} días) generado satisfactoriamente.`,
       periodo_dias: parseInt(dias),
       fecha_generacion: new Date().toISOString(),
       total_productos: productos.length,

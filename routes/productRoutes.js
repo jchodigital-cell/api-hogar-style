@@ -14,6 +14,7 @@
 const express = require('express');
 const router = express.Router();
 const { autenticarToken } = require('../middleware/authMiddleware');
+const { autorizarRoles } = require('../middleware/roleMiddleware');
 const {
   listarProductos,
   registrarProducto,
@@ -24,13 +25,13 @@ const {
 // GET /api/productos - Listar productos (público o protegido según necesidad)
 router.get('/', listarProductos);
 
-// POST /api/productos - Registrar producto (requiere autenticación)
-router.post('/', autenticarToken, registrarProducto);
+// POST /api/productos - Registrar producto (administrador y bodeguero)
+router.post('/', autenticarToken, autorizarRoles('administrador', 'bodeguero'), registrarProducto);
 
-// PUT /api/productos/:id - Actualizar producto (requiere autenticación)
-router.put('/:id', autenticarToken, actualizarProducto);
+// PUT /api/productos/:id - Actualizar producto (administrador y bodeguero)
+router.put('/:id', autenticarToken, autorizarRoles('administrador', 'bodeguero'), actualizarProducto);
 
-// DELETE /api/productos/:id - Eliminar producto (requiere autenticación)
-router.delete('/:id', autenticarToken, eliminarProducto);
+// DELETE /api/productos/:id - Eliminar producto (solo administrador)
+router.delete('/:id', autenticarToken, autorizarRoles('administrador'), eliminarProducto);
 
 module.exports = router;

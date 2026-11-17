@@ -19,6 +19,8 @@ const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const inventoryRoutes = require('./routes/inventoryRoutes');
 const alertsReportsRoutes = require('./routes/alertsReportsRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 // Crear la aplicación Express
 const app = express();
@@ -73,6 +75,36 @@ app.use('/api/inventario', inventoryRoutes);
 
 // Rutas de alertas y reportes
 app.use('/api', alertsReportsRoutes);
+
+// Rutas de categorías (catálogo derivado de los productos)
+app.use('/api/categorias', categoryRoutes);
+
+// Rutas administrativas de usuarios
+app.use('/api/usuarios', userRoutes);
+
+// Ruta de verificación de estado usada por el Front-End (Settings)
+app.get('/api/health', async (req, res) => {
+  try {
+    const [filas] = await pool.query('SELECT 1 AS ok');
+    res.json({
+      error: false,
+      mensaje: 'API y base de datos operativas.',
+      datos: {
+        api: 'ok',
+        base_datos: filas[0].ok === 1 ? 'ok' : 'desconocido',
+        entorno: process.env.NODE_ENV || 'development',
+        timestamp: new Date().toISOString()
+      }
+    });
+  } catch (error) {
+    console.error('[health] Error:', error.message);
+    res.status(500).json({
+      error: true,
+      mensaje: 'La API está activa, pero no fue posible consultar MySQL.',
+      datos: { api: 'ok', base_datos: 'error' }
+    });
+  }
+});
 
 // ============================================================================
 // MIDDLEWARE DE MANEJO DE ERRORES (404 y 500)
