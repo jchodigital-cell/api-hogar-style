@@ -9,8 +9,8 @@
 | **Tecnologías principales** | React JS 18, Vite 5, React Router 6, Axios, Node.js, Express, MySQL |
 | **Repositorio** | `Web_API_Hogar_Style` (Git, rama `main`) |
 | **Fecha del informe** | 17 de noviembre de 2026 |
-| **Aprendiz** | Aprendiz del programa ADSO |
-| **Instructor** | ______________________________ |
+| **Aprendiz** | Juan Carlos Hernández Olivar |
+| **Instructor** | Juan Camilo Pabón |
 
 ---
 
