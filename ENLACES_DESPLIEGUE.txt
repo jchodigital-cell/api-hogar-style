@@ -23,7 +23,7 @@ https://github.com/jchodigital-cell/api-hogar-style
 
 Rama de despliegue: main
 
-Estado: configurado localmente; push pendiente de confirmacion.
+Estado: repositorio publicado y rama main sincronizada (commit 63196cf).
 
 ------------------------------------------------------------------------------
  2. FRONTEND (NETLIFY)
