@@ -252,4 +252,22 @@ curl -i http://localhost:3000/health
 
 La versión **1.1.0** supera las pruebas unitarias, de integración, de interfaz, de seguridad y de resiliencia ejecutadas en el entorno local. No quedan defectos conocidos abiertos.
 
-Las pruebas **en producción** (Netlify + Render + MySQL gestionado) quedan pendientes hasta completar el aprovisionamiento y se documentarán en `ENLACES_DESPLIEGUE.txt` y en una actualización de esta matriz.
+## 10. Verificación en producción (2026-12-01)
+
+Despliegue real verificado en **https://hogar-style.netlify.app** (Netlify) +
+**https://api-hogar-style.onrender.com** (Render) + **TiDB Cloud Serverless**
+(MySQL compatible, SSL). Evidencia tomada el 2026-12-01:
+
+| Prueba | Resultado | Notas |
+|---|---|---|
+| GET /health | 200 `api=ok`, `base_datos=ok`, `entorno=production` | base de datos TiDB Serverless |
+| POST /api/auth/login (admin) | 200 `rol=administrador`, JWT emitido | contraseña no almacenada en repo |
+| GET /api/openapi.json | 200 | OpenAPI 3 |
+| Swagger /api/docs | disponible | |
+| CORS preflight desde Netlify | 204 + Access-Control-Allow-Origin correcto | CORS_ORIGINS + CORS_ALLOW_NETLIFY |
+| Login desde origen Netlify | 200 + token | fetch real con CORS |
+| SPA deep-link (/productos) | 200 rewrite a /index.html | Netlify |
+| Base de datos | esquema aplicado; sin seed demo; 0 datos inventados | admin provisionado con scripts/crear-admin.js |
+| CRUD productos/inventario/alertas/reportes/usuarios | verificado local (32 pruebas) + auth producción | login producción verificado |
+
+URLs reales y detalle en `ENLACES_DESPLIEGUE.txt`.

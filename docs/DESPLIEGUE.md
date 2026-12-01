@@ -65,7 +65,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 | Proveedor | Ventaja | Consideración |
 |---|---|---|
 | Railway (MySQL) | Configuración rápida | Revisar plan y costos vigentes |
-| Aiven (MySQL) | SSL y respaldos | Planes gratuitos limitados |
+| TiDB Cloud Serverless | MySQL compatible, plan gratuito ($0), SSL | Límites de 5 GiB / 50M RU; no es MySQL Oracle 100% |
+| Aiven (MySQL) | SSL y respaldos | MySQL NO tiene plan gratuito (mínimo Developer $5/mes) |
 | Clever Cloud | MySQL gestionado | Revisar región y límites |
 | DigitalOcean Managed MySQL | Robusto | Plan de pago |
 | AWS RDS / Azure | Empresarial | Mayor complejidad y costo |

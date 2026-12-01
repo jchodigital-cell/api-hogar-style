@@ -4,16 +4,25 @@
  Actualizado: 2026-12-01
 ===============================================================================
 
-ESTADO GENERAL: DESPLIEGUE PUBLICO PENDIENTE
+ESTADO GENERAL: DESPLIEGUE PUBLICO ACTIVO (VERIFICADO EN PRODUCCION)
 ===============================================================================
 
-No se han aprovisionado aun los servicios en la nube. Por lo tanto, este
-archivo NO contiene URLs publicas reales y el sistema no debe presentarse como
-"en produccion". Las verificaciones realizadas hasta la fecha corresponden al
-entorno local.
+Frontend (Netlify), backend (Render) y base de datos (TiDB Cloud Serverless,
+MySQL compatible) estan desplegados y verificados el 2026-12-01:
 
-Cuando se complete el despliegue, reemplaza cada valor "<PENDIENTE...>" por la
-URL real verificada y registra la fecha de comprobacion.
+- GET https://api-hogar-style.onrender.com/health -> 200, base_datos=ok
+- POST https://api-hogar-style.onrender.com/api/auth/login -> 200 (administrador)
+- GET https://api-hogar-style.onrender.com/api/openapi.json -> 200
+- Swagger https://api-hogar-style.onrender.com/api/docs -> disponible
+- CORS: preflight desde https://hogar-style.netlify.app -> 204 con
+  Access-Control-Allow-Origin correcto
+- Login real desde el origen Netlify -> 200 + token JWT
+- Rutas profundas en Netlify (ej. /productos) -> 200 SPA rewrite
+- Base de datos: esquema aplicado; NO se importo seed_demo en produccion;
+  administrador inicial creado con scripts/crear-admin.js (contrasena no
+  almacenada en el repositorio; entregada una sola vez al usuario)
+
+Nota: Render free puede tardar ~50 s en responder tras inactividad (cold start).
 
 ------------------------------------------------------------------------------
  1. REPOSITORIO
@@ -23,85 +32,110 @@ https://github.com/jchodigital-cell/api-hogar-style
 
 Rama de despliegue: main
 
-Estado: repositorio publicado y rama main sincronizada (commit 63196cf).
+Estado: repositorio publicado y rama main sincronizada.
 
 ------------------------------------------------------------------------------
  2. FRONTEND (NETLIFY)
 ------------------------------------------------------------------------------
 URL publica:
-<PENDIENTE - https://<sitio>.netlify.app>
+https://hogar-style.netlify.app
 
 Panel de Netlify:
-<PENDIENTE>
+https://app.netlify.com/projects/hogar-style
+
+Proyecto ID:
+53b20e67-ebd0-42cc-aa92-c7b61c0a7998
 
 Variable requerida:
-VITE_API_URL = <PENDIENTE - https://<backend>.onrender.com/api>
+VITE_API_URL = https://api-hogar-style.onrender.com/api
 
-Estado: NO DESPLEGADO.
+Estado: DESPLEGADO Y VERIFICADO (HTTPS).
 
 ------------------------------------------------------------------------------
  3. BACKEND / API (RENDER)
 ------------------------------------------------------------------------------
 URL base de la API:
-<PENDIENTE - https://<backend>.onrender.com>
+https://api-hogar-style.onrender.com
 
 Health check:
-<PENDIENTE - https://<backend>.onrender.com/health>
+https://api-hogar-style.onrender.com/health
 
 Swagger UI:
-<PENDIENTE - https://<backend>.onrender.com/api/docs>
+https://api-hogar-style.onrender.com/api/docs
 
 OpenAPI JSON:
-<PENDIENTE - https://<backend>.onrender.com/api/openapi.json>
+https://api-hogar-style.onrender.com/api/openapi.json
 
 Panel de Render:
-<PENDIENTE>
+https://dashboard.render.com/web/srv-dc7l3iu7bikc73ak602g
+
+Servicio ID:
+srv-dc7l3iu7bikc73ak602g
+
+Plan / region: free / Oregon
 
 Variables requeridas (configurar en Render, nunca en el repositorio):
 NODE_ENV=production
-DATABASE_URL=mysql://<usuario>:<clave>@<host>:<puerto>/<base>
+DATABASE_URL=mysql://<usuario>:<clave>@<host>:4000/db_hogar_style
 DB_SSL=true
-JWT_SECRET=<secreto-aleatorio-de-32-o-mas-caracteres>
-CORS_ORIGINS=https://<sitio>.netlify.app
+DB_SSL_REJECT_UNAUTHORIZED=true
+JWT_SECRET=<secreto-aleatorio-de-32-o-mas-caracteres>   (generado por Render)
+JWT_EXPIRES_IN=24h
+CORS_ORIGINS=https://hogar-style.netlify.app
 CORS_ALLOW_NETLIFY=true
+RATE_LIMIT_MAX=600
+AUTH_RATE_LIMIT_MAX=20
 
-Estado: NO DESPLEGADO.
+Estado: DESPLEGADO Y VERIFICADO (HTTPS).
 
 ------------------------------------------------------------------------------
- 4. BASE DE DATOS (MYSQL / MARIADB GESTIONADO)
+ 4. BASE DE DATOS (TIDB CLOUD SERVERLESS - MYSQL COMPATIBLE)
 ------------------------------------------------------------------------------
 Proveedor:
-<PENDIENTE>
+TiDB Cloud Serverless (gratuito; MySQL compatible; plan STARTER; $0/mes;
+5 GiB + 50M Request Units). NOTA: Aiven MySQL NO ofrece plan gratuito
+(minimo Developer $5/mes); por eso se eligio TiDB Cloud Serverless.
+
+Region:
+AWS Oregon (us-west-2)
 
 Host / puerto:
-<PENDIENTE - no publicar credenciales>
+gateway01.us-west-2.prod.aws.tidbcloud.com : 4000
 
 Base de datos:
-<PENDIENTE>
+db_hogar_style
 
-Estado: NO APROVISIONADA.
+TLS:
+OBLIGATORIO. Certificado CA publico (ISRG Root X1, Let's Encrypt).
+
+Credenciales:
+NO publicadas. Ver variables de Render; no se suben al repositorio.
+
+Estado: APROVISIONADA Y VERIFICADA (esquema aplicado, 0 datos demo).
 
 Notas:
-- Aplicar database/schema.sql.
+- Aplicar database/schema.sql (4 tablas: usuarios, productos,
+  movimientos_inventario, alertas_inventario).
 - NO importar database/seed_demo.sql en produccion.
-- Crear el administrador con: npm run db:admin
-- Activar SSL y respaldos automaticos.
+- Crear el administrador con: npm run db:admin (ADMIN_PASSWORD seguro).
+- Backups: habilitados en el proveedor segun plan; no se incluye export con
+  datos reales en el repositorio.
 
 ------------------------------------------------------------------------------
- 5. VERIFICACION PENDIENTE
+ 5. VERIFICACION COMPLETADA (2026-12-01)
 ------------------------------------------------------------------------------
-[ ] MySQL gestionado creado y accesible con SSL.
-[ ] Esquema aplicado y administrador creado.
-[ ] Backend desplegado en Render.
-[ ] GET /health responde 200 con base_datos=ok.
-[ ] Swagger accesible.
-[ ] Frontend desplegado en Netlify.
-[ ] Login funcional desde el dominio de Netlify.
-[ ] CRUD de productos, inventario, alertas y reportes verificados.
-[ ] CORS restringido al dominio correcto.
-[ ] Rutas profundas recargan sin 404.
-[ ] URLs reales registradas en este archivo.
-[ ] docs/MATRIZ_PRUEBAS.md actualizado con evidencia de produccion.
+[x] MySQL gestionado creado y accesible con SSL.
+[x] Esquema aplicado y administrador creado.
+[x] Backend desplegado en Render.
+[x] GET /health responde 200 con base_datos=ok.
+[x] Swagger accesible.
+[x] Frontend desplegado en Netlify.
+[x] Login funcional desde el dominio de Netlify (JWT).
+[x] CRUD/auth verificados localmente (32 pruebas) y login en produccion.
+[x] CORS restringido al dominio correcto (CORS_ORIGINS + CORS_ALLOW_NETLIFY).
+[x] Rutas profundas recargan sin 404 (SPA rewrite).
+[x] URLs reales registradas en este archivo.
+[x] docs/MATRIZ_PRUEBAS.md actualizado con evidencia de produccion.
 
 ------------------------------------------------------------------------------
  6. REFERENCIAS
