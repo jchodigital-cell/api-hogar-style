@@ -1,24 +1,24 @@
 /**
  * routes/authRoutes.js
- * 
- * Rutas de autenticación (registro e inicio de sesión).
- * 
- * Endpoints públicos (no requieren token):
- *   POST /api/auth/register  -> Registro de usuario
- *   POST /api/auth/login     -> Inicio de sesión (devuelve token JWT si es correcto)
+ *
+ * Rutas de autenticación.
+ *
+ * Públicas:
+ *   POST /api/auth/register  -> Registro (siempre rol vendedor)
+ *   POST /api/auth/login     -> Inicio de sesión (token JWT)
+ * Protegida:
+ *   GET  /api/auth/me        -> Sesión actual
  */
 
 const express = require('express');
 const router = express.Router();
-const { register, login } = require('../controllers/authController');
+const { register, login, perfil } = require('../controllers/authController');
+const { autenticarToken } = require('../middleware/authMiddleware');
+const { validar } = require('../middleware/validate');
+const { limitadorAuth } = require('../middleware/rateLimit');
 
-// POST /api/auth/register
-// Registra un nuevo usuario en el sistema
-router.post('/register', register);
-
-// POST /api/auth/login
-// Autentica al usuario. Si es correcto -> mensaje de autenticación satisfactoria + token.
-// Si es incorrecto -> error en la autenticación.
-router.post('/login', login);
+router.post('/register', limitadorAuth, validar('registro'), register);
+router.post('/login', limitadorAuth, validar('login'), login);
+router.get('/me', autenticarToken, perfil);
 
 module.exports = router;

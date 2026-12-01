@@ -11,7 +11,7 @@ export const PREFERENCES_STORAGE_KEY = 'hogar_style_preferences';
 
 export const APP_NAME = 'Hogar Style';
 export const APP_SUBTITLE = 'Control de Inventarios';
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 export const SENA_EVIDENCE = 'GA7-220501096-AA4-EV03';
 
 export const ROLES = {

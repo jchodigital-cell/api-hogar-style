@@ -1,37 +1,54 @@
 /**
  * routes/productRoutes.js
- * 
- * Rutas de Gestión de Productos (sección "Gestión de Productos" del mapa mental).
- * Requieren autenticación JWT para escritura (POST, PUT, DELETE).
- * 
+ *
+ * Rutas de Gestión de Productos.
+ * Todas requieren autenticación; las escrituras se limitan por rol.
+ *
  * Endpoints:
  *   GET    /api/productos           -> Listar productos
- *   POST   /api/productos           -> Registrar producto (requiere token)
- *   PUT    /api/productos/:id       -> Actualizar producto (requiere token)
- *   DELETE /api/productos/:id       -> Eliminar producto (requiere token)
+ *   GET    /api/productos/:id       -> Consultar producto
+ *   POST   /api/productos           -> Registrar (administrador, bodeguero)
+ *   PUT    /api/productos/:id       -> Actualizar (administrador, bodeguero)
+ *   DELETE /api/productos/:id       -> Desactivar (administrador)
  */
 
 const express = require('express');
 const router = express.Router();
 const { autenticarToken } = require('../middleware/authMiddleware');
 const { autorizarRoles } = require('../middleware/roleMiddleware');
+const { validar } = require('../middleware/validate');
 const {
   listarProductos,
+  obtenerProducto,
   registrarProducto,
   actualizarProducto,
   eliminarProducto
 } = require('../controllers/productController');
 
-// GET /api/productos - Listar productos (público o protegido según necesidad)
-router.get('/', listarProductos);
+router.get('/', autenticarToken, listarProductos);
+router.get('/:id', autenticarToken, obtenerProducto);
 
-// POST /api/productos - Registrar producto (administrador y bodeguero)
-router.post('/', autenticarToken, autorizarRoles('administrador', 'bodeguero'), registrarProducto);
+router.post(
+  '/',
+  autenticarToken,
+  autorizarRoles('administrador', 'bodeguero'),
+  validar('productoCrear'),
+  registrarProducto
+);
 
-// PUT /api/productos/:id - Actualizar producto (administrador y bodeguero)
-router.put('/:id', autenticarToken, autorizarRoles('administrador', 'bodeguero'), actualizarProducto);
+router.put(
+  '/:id',
+  autenticarToken,
+  autorizarRoles('administrador', 'bodeguero'),
+  validar('productoActualizar'),
+  actualizarProducto
+);
 
-// DELETE /api/productos/:id - Eliminar producto (solo administrador)
-router.delete('/:id', autenticarToken, autorizarRoles('administrador'), eliminarProducto);
+router.delete(
+  '/:id',
+  autenticarToken,
+  autorizarRoles('administrador'),
+  eliminarProducto
+);
 
 module.exports = router;

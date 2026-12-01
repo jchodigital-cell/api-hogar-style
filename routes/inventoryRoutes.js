@@ -1,19 +1,20 @@
 /**
  * routes/inventoryRoutes.js
- * 
- * Rutas de Gestión de Inventario (sección "Gestión de Inventario" del mapa mental).
- * Requieren autenticación JWT.
- * 
+ *
+ * Rutas de Gestión de Inventario. Todas requieren token JWT.
+ *
  * Endpoints:
- *   POST /api/inventario/entrada   -> Registrar entrada de producto
- *   POST /api/inventario/salida    -> Registrar salida de producto
+ *   POST /api/inventario/entrada   -> Registrar entrada
+ *   POST /api/inventario/salida    -> Registrar salida
  *   GET  /api/inventario/actual    -> Consultar inventario actual
+ *   GET  /api/inventario/movimientos -> Historial (kardex)
  */
 
 const express = require('express');
 const router = express.Router();
 const { autenticarToken } = require('../middleware/authMiddleware');
 const { autorizarRoles } = require('../middleware/roleMiddleware');
+const { validar } = require('../middleware/validate');
 const {
   registrarEntrada,
   registrarSalida,
@@ -21,21 +22,23 @@ const {
 } = require('../controllers/inventoryController');
 const { listarMovimientos } = require('../controllers/movementController');
 
-// POST /api/inventario/entrada - Registrar entrada (administrador y bodeguero)
-router.post('/entrada', autenticarToken, autorizarRoles('administrador', 'bodeguero'), registrarEntrada);
+router.post(
+  '/entrada',
+  autenticarToken,
+  autorizarRoles('administrador', 'bodeguero'),
+  validar('movimiento'),
+  registrarEntrada
+);
 
-// POST /api/inventario/salida - Registrar salida (administrador, bodeguero y vendedor)
 router.post(
   '/salida',
   autenticarToken,
   autorizarRoles('administrador', 'bodeguero', 'vendedor'),
+  validar('movimiento'),
   registrarSalida
 );
 
-// GET /api/inventario/actual - Consultar inventario actual (requiere token)
 router.get('/actual', autenticarToken, consultarInventarioActual);
-
-// GET /api/inventario/movimientos - Historial de entradas y salidas (requiere token)
 router.get('/movimientos', autenticarToken, listarMovimientos);
 
 module.exports = router;

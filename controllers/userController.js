@@ -1,12 +1,9 @@
 /**
  * controllers/userController.js
  *
- * Gestión de usuarios del sistema (módulo administrativo).
- * El backend original solo exponía el registro público; estas operaciones
- * permiten al administrador listar, crear, editar y desactivar usuarios
- * reutilizando la tabla `usuarios` existente, sin cambiar el esquema.
+ * Gestión de usuarios del sistema (solo administrador).
  *
- * Endpoints (todos requieren rol administrador):
+ * Endpoints:
  *   GET    /api/usuarios       -> Lista usuarios
  *   POST   /api/usuarios       -> Crea un usuario
  *   PUT    /api/usuarios/:id   -> Actualiza un usuario
@@ -16,26 +13,14 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 
-const ROLES_VALIDOS = ['administrador', 'vendedor', 'bodeguero'];
-const ESTADOS_VALIDOS = ['activo', 'inactivo'];
-const LONGITUD_MINIMA_PASSWORD = 6;
-
-/**
- * Valida el formato básico de un correo electrónico.
- *
- * @param {string} email Correo a validar.
- * @returns {boolean} true si el formato es válido.
- */
-function esEmailValido(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
-}
+const SALT_ROUNDS = Number(process.env.BCRYPT_SALT_ROUNDS || 10);
 
 /**
  * Cuenta los administradores activos para evitar dejar el sistema sin acceso.
  *
  * @param {object} conexion Conexión de MySQL.
- * @param {number} [excluirId] Usuario que se excluye del conteo.
- * @returns {Promise<number>} Cantidad de administradores activos.
+ * @param {number} [excluirId] Usuario excluido del conteo.
+ * @returns {Promise<number>} Administradores activos.
  */
 async function contarAdministradoresActivos(conexion, excluirId = null) {
   const sql = excluirId
@@ -48,7 +33,7 @@ async function contarAdministradoresActivos(conexion, excluirId = null) {
 
 /**
  * GET /api/usuarios
- * Lista los usuarios sin exponer el hash de la contraseña.
+ * Lista usuarios sin exponer el hash de la contraseña.
  */
 async function listarUsuarios(req, res) {
   try {
@@ -58,7 +43,7 @@ async function listarUsuarios(req, res) {
        ORDER BY estado ASC, nombre ASC`
     );
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Usuarios consultados satisfactoriamente.',
       total: usuarios.length,
@@ -66,48 +51,24 @@ async function listarUsuarios(req, res) {
     });
   } catch (error) {
     console.error('[userController.listarUsuarios] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al consultar los usuarios.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al consultar los usuarios.' });
   }
 }
 
 /**
  * POST /api/usuarios
  * Crea un usuario desde el módulo administrativo.
- *
- * Body: { nombre, email, usuario, password, rol }
  */
 async function crearUsuario(req, res) {
-  const conexion = await pool.getConnection();
+  let conexion;
   try {
     const { nombre, email, usuario, password, rol } = req.body;
 
-    if (!nombre || !email || !usuario || !password) {
-      return res.status(400).json({
-        error: true,
-        mensaje: 'Faltan campos obligatorios.',
-        campos_requeridos: ['nombre', 'email', 'usuario', 'password']
-      });
-    }
-
-    if (!esEmailValido(email)) {
-      return res.status(400).json({ error: true, mensaje: 'El correo electrónico no es válido.' });
-    }
-
-    if (String(password).length < LONGITUD_MINIMA_PASSWORD) {
-      return res.status(400).json({
-        error: true,
-        mensaje: `La contraseña debe tener al menos ${LONGITUD_MINIMA_PASSWORD} caracteres.`
-      });
-    }
-
-    const rolFinal = rol || 'vendedor';
-    if (!ROLES_VALIDOS.includes(rolFinal)) {
-      return res.status(400).json({ error: true, mensaje: 'El rol indicado no es válido.' });
-    }
+    conexion = await pool.getConnection();
 
     const [existentes] = await conexion.query(
-      'SELECT id FROM usuarios WHERE email = ? OR usuario = ?',
-      [String(email).trim(), String(usuario).trim()]
+      'SELECT id FROM usuarios WHERE email = ? OR usuario = ? LIMIT 1',
+      [email, usuario]
     );
 
     if (existentes.length > 0) {
@@ -117,85 +78,75 @@ async function crearUsuario(req, res) {
       });
     }
 
-    const passwordHash = await bcrypt.hash(String(password), 10);
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const [resultado] = await conexion.query(
       `INSERT INTO usuarios (nombre, email, usuario, password, rol, estado)
        VALUES (?, ?, ?, ?, ?, 'activo')`,
-      [String(nombre).trim(), String(email).trim(), String(usuario).trim(), passwordHash, rolFinal]
+      [nombre, email, usuario, passwordHash, rol || 'vendedor']
     );
 
-    res.status(201).json({
+    return res.status(201).json({
       error: false,
       mensaje: 'Usuario creado satisfactoriamente.',
       datos: {
         id: resultado.insertId,
-        nombre: String(nombre).trim(),
-        email: String(email).trim(),
-        usuario: String(usuario).trim(),
-        rol: rolFinal,
+        nombre,
+        email,
+        usuario,
+        rol: rol || 'vendedor',
         estado: 'activo'
       }
     });
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        error: true,
+        mensaje: 'El correo electrónico o el nombre de usuario ya están registrados.'
+      });
+    }
     console.error('[userController.crearUsuario] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al crear el usuario.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al crear el usuario.' });
   } finally {
-    conexion.release();
+    if (conexion) conexion.release();
   }
 }
 
 /**
  * PUT /api/usuarios/:id
- * Actualiza datos del usuario. La contraseña solo se cambia si se envía.
- *
- * Body: { nombre, email, rol, estado, password? }
+ * Actualiza datos del usuario. La contraseña solo cambia si se envía.
  */
 async function actualizarUsuario(req, res) {
-  const conexion = await pool.getConnection();
+  let conexion;
   try {
     const { id } = req.params;
     const { nombre, email, rol, estado, password } = req.body;
 
+    conexion = await pool.getConnection();
+    await conexion.beginTransaction();
+
     const [usuarios] = await conexion.query(
-      'SELECT id, nombre, email, usuario, rol, estado FROM usuarios WHERE id = ?',
+      'SELECT id, nombre, email, usuario, rol, estado FROM usuarios WHERE id = ? FOR UPDATE',
       [id]
     );
 
     if (usuarios.length === 0) {
+      await conexion.rollback();
       return res.status(404).json({ error: true, mensaje: 'Usuario no encontrado.' });
     }
 
     const usuarioActual = usuarios[0];
 
-    if (email !== undefined && !esEmailValido(email)) {
-      return res.status(400).json({ error: true, mensaje: 'El correo electrónico no es válido.' });
-    }
-
-    if (rol !== undefined && !ROLES_VALIDOS.includes(rol)) {
-      return res.status(400).json({ error: true, mensaje: 'El rol indicado no es válido.' });
-    }
-
-    if (estado !== undefined && !ESTADOS_VALIDOS.includes(estado)) {
-      return res.status(400).json({ error: true, mensaje: 'El estado indicado no es válido.' });
-    }
-
-    if (password !== undefined && password !== '' && String(password).length < LONGITUD_MINIMA_PASSWORD) {
-      return res.status(400).json({
-        error: true,
-        mensaje: `La contraseña debe tener al menos ${LONGITUD_MINIMA_PASSWORD} caracteres.`
-      });
-    }
-
-    // Un administrador no puede desactivarse ni cambiarse el rol a sí mismo.
     if (Number(id) === Number(req.user.id)) {
       if (estado === 'inactivo') {
+        await conexion.rollback();
         return res.status(400).json({
           error: true,
           mensaje: 'No puedes desactivar tu propia cuenta.'
         });
       }
       if (rol !== undefined && rol !== usuarioActual.rol) {
+        await conexion.rollback();
         return res.status(400).json({
           error: true,
           mensaje: 'No puedes cambiar tu propio rol.'
@@ -207,10 +158,11 @@ async function actualizarUsuario(req, res) {
     if (
       usuarioActual.rol === 'administrador' &&
       usuarioActual.estado === 'activo' &&
-      ((estado === 'inactivo') || (rol !== undefined && rol !== 'administrador'))
+      (estado === 'inactivo' || (rol !== undefined && rol !== 'administrador'))
     ) {
       const administradores = await contarAdministradoresActivos(conexion, id);
       if (administradores === 0) {
+        await conexion.rollback();
         return res.status(409).json({
           error: true,
           mensaje: 'Debe existir al menos un administrador activo en el sistema.'
@@ -220,10 +172,11 @@ async function actualizarUsuario(req, res) {
 
     if (email !== undefined) {
       const [duplicados] = await conexion.query(
-        'SELECT id FROM usuarios WHERE email = ? AND id <> ?',
-        [String(email).trim(), id]
+        'SELECT id FROM usuarios WHERE email = ? AND id <> ? LIMIT 1',
+        [email, id]
       );
       if (duplicados.length > 0) {
+        await conexion.rollback();
         return res.status(409).json({
           error: true,
           mensaje: 'El correo electrónico ya está registrado por otro usuario.'
@@ -234,16 +187,17 @@ async function actualizarUsuario(req, res) {
     const campos = [];
     const valores = [];
 
-    if (nombre !== undefined) { campos.push('nombre = ?'); valores.push(String(nombre).trim()); }
-    if (email !== undefined) { campos.push('email = ?'); valores.push(String(email).trim()); }
+    if (nombre !== undefined) { campos.push('nombre = ?'); valores.push(nombre); }
+    if (email !== undefined) { campos.push('email = ?'); valores.push(email); }
     if (rol !== undefined) { campos.push('rol = ?'); valores.push(rol); }
     if (estado !== undefined) { campos.push('estado = ?'); valores.push(estado); }
     if (password !== undefined && password !== '') {
       campos.push('password = ?');
-      valores.push(await bcrypt.hash(String(password), 10));
+      valores.push(await bcrypt.hash(password, SALT_ROUNDS));
     }
 
     if (campos.length === 0) {
+      await conexion.rollback();
       return res.status(400).json({
         error: true,
         mensaje: 'No se proporcionaron campos para actualizar.'
@@ -252,27 +206,28 @@ async function actualizarUsuario(req, res) {
 
     valores.push(id);
     await conexion.query(`UPDATE usuarios SET ${campos.join(', ')} WHERE id = ?`, valores);
+    await conexion.commit();
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Usuario actualizado satisfactoriamente.',
       datos: { id: Number(id) }
     });
   } catch (error) {
+    if (conexion) await conexion.rollback().catch(() => {});
     console.error('[userController.actualizarUsuario] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al actualizar el usuario.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al actualizar el usuario.' });
   } finally {
-    conexion.release();
+    if (conexion) conexion.release();
   }
 }
 
 /**
  * DELETE /api/usuarios/:id
- * Desactiva el usuario (eliminación lógica) para conservar el historial
- * de movimientos asociados. No permite desactivar la propia cuenta.
+ * Desactiva el usuario (eliminación lógica). No permite la propia cuenta.
  */
 async function eliminarUsuario(req, res) {
-  const conexion = await pool.getConnection();
+  let conexion;
   try {
     const { id } = req.params;
 
@@ -283,18 +238,23 @@ async function eliminarUsuario(req, res) {
       });
     }
 
+    conexion = await pool.getConnection();
+    await conexion.beginTransaction();
+
     const [usuarios] = await conexion.query(
-      'SELECT id, rol, estado FROM usuarios WHERE id = ?',
+      'SELECT id, rol, estado FROM usuarios WHERE id = ? FOR UPDATE',
       [id]
     );
 
     if (usuarios.length === 0) {
+      await conexion.rollback();
       return res.status(404).json({ error: true, mensaje: 'Usuario no encontrado.' });
     }
 
     const usuario = usuarios[0];
 
     if (usuario.estado === 'inactivo') {
+      await conexion.rollback();
       return res.status(409).json({
         error: true,
         mensaje: 'El usuario ya se encuentra inactivo.'
@@ -304,6 +264,7 @@ async function eliminarUsuario(req, res) {
     if (usuario.rol === 'administrador') {
       const administradores = await contarAdministradoresActivos(conexion, id);
       if (administradores === 0) {
+        await conexion.rollback();
         return res.status(409).json({
           error: true,
           mensaje: 'Debe existir al menos un administrador activo en el sistema.'
@@ -312,17 +273,19 @@ async function eliminarUsuario(req, res) {
     }
 
     await conexion.query("UPDATE usuarios SET estado = 'inactivo' WHERE id = ?", [id]);
+    await conexion.commit();
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Usuario desactivado satisfactoriamente.',
       datos: { id: Number(id), estado: 'inactivo' }
     });
   } catch (error) {
+    if (conexion) await conexion.rollback().catch(() => {});
     console.error('[userController.eliminarUsuario] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al desactivar el usuario.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al desactivar el usuario.' });
   } finally {
-    conexion.release();
+    if (conexion) conexion.release();
   }
 }
 

@@ -1,39 +1,35 @@
 /**
  * controllers/authController.js
- * 
+ *
  * Controlador de autenticación: registro de usuarios e inicio de sesión.
- * 
+ *
  * Endpoints:
- *   POST /api/auth/register  -> Registra un nuevo usuario
- *   POST /api/auth/login     -> Autentica usuario y devuelve un token JWT
+ *   POST /api/auth/register  -> Registro público (siempre crea rol vendedor)
+ *   POST /api/auth/login     -> Autentica y devuelve un token JWT
+ *   GET  /api/auth/me        -> Devuelve la sesión actual (requiere token)
+ *
+ * Nota de seguridad: el registro público NO permite elegir el rol. Los roles
+ * administrativos solo se asignan desde POST/PUT /api/usuarios por un
+ * administrador autenticado.
  */
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
+const { JWT_SECRET, JWT_EXPIRES_IN } = require('../config/jwt');
+
+const SALT_ROUNDS = Number(process.env.BCRYPT_SALT_ROUNDS || 10);
 
 /**
  * POST /api/auth/register
- * Registra un nuevo usuario en el sistema.
- * La contraseña se hashea con bcrypt antes de guardarse.
+ * Registra un usuario con rol vendedor.
  */
 async function register(req, res) {
-  const conexion = await pool.getConnection();
   try {
-    const { nombre, email, usuario, password, rol } = req.body;
+    const { nombre, email, usuario, password } = req.body;
 
-    // Validar campos obligatorios
-    if (!nombre || !email || !usuario || !password) {
-      return res.status(400).json({
-        error: true,
-        mensaje: 'Faltan campos obligatorios.',
-        campos_requeridos: ['nombre', 'email', 'usuario', 'password']
-      });
-    }
-
-    // Validar que el correo y el nombre de usuario no existan ya
-    const [existentes] = await conexion.query(
-      'SELECT id FROM usuarios WHERE email = ? OR usuario = ?',
+    const [existentes] = await pool.query(
+      'SELECT id FROM usuarios WHERE email = ? OR usuario = ? LIMIT 1',
       [email, usuario]
     );
 
@@ -44,18 +40,15 @@ async function register(req, res) {
       });
     }
 
-    // Hashear la contraseña (costo 10 rondas)
-    const saltRounds = 10;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // Insertar el nuevo usuario
-    const [resultado] = await conexion.query(
+    const [resultado] = await pool.query(
       `INSERT INTO usuarios (nombre, email, usuario, password, rol, estado)
-       VALUES (?, ?, ?, ?, ?, 'activo')`,
-      [nombre, email, usuario, passwordHash, rol || 'vendedor']
+       VALUES (?, ?, ?, ?, 'vendedor', 'activo')`,
+      [nombre, email, usuario, passwordHash]
     );
 
-    res.status(201).json({
+    return res.status(201).json({
       error: false,
       mensaje: 'Usuario registrado satisfactoriamente.',
       datos: {
@@ -63,47 +56,39 @@ async function register(req, res) {
         nombre,
         email,
         usuario,
-        rol: rol || 'vendedor'
+        rol: 'vendedor'
       }
     });
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({
+        error: true,
+        mensaje: 'El correo electrónico o el nombre de usuario ya están registrados.'
+      });
+    }
+
     console.error('[authController.register] Error:', error.message);
-    res.status(500).json({
+    return res.status(500).json({
       error: true,
       mensaje: 'Error al registrar el usuario.'
     });
-  } finally {
-    conexion.release();
   }
 }
 
 /**
  * POST /api/auth/login
- * Autentica al usuario con usuario y contraseña.
- * Si es correcto, devuelve un mensaje de autenticación satisfactoria y un token JWT.
- * Si falla, devuelve error de autenticación.
+ * Autentica al usuario y devuelve un token JWT.
  */
 async function login(req, res) {
-  const conexion = await pool.getConnection();
   try {
     const { usuario, password } = req.body;
 
-    // Validar campos obligatorios
-    if (!usuario || !password) {
-      return res.status(400).json({
-        error: true,
-        mensaje: 'Faltan credenciales. Proporciona usuario y contraseña.'
-      });
-    }
-
-    // Buscar el usuario por nombre de usuario
-    const [usuarios] = await conexion.query(
-      'SELECT id, nombre, email, usuario, password, rol, estado FROM usuarios WHERE usuario = ?',
+    const [usuarios] = await pool.query(
+      'SELECT id, nombre, email, usuario, password, rol, estado FROM usuarios WHERE usuario = ? LIMIT 1',
       [usuario]
     );
 
     if (usuarios.length === 0) {
-      // Usuario no encontrado -> error de autenticación
       return res.status(401).json({
         error: true,
         mensaje: 'Error en la autenticación: usuario o contraseña incorrectos.'
@@ -112,7 +97,6 @@ async function login(req, res) {
 
     const user = usuarios[0];
 
-    // Verificar que la cuenta esté activa
     if (user.estado !== 'activo') {
       return res.status(403).json({
         error: true,
@@ -120,18 +104,15 @@ async function login(req, res) {
       });
     }
 
-    // Comparar la contraseña ingresada con la hasheada almacenada
     const coincide = await bcrypt.compare(password, user.password);
 
     if (!coincide) {
-      // Contraseña incorrecta -> error de autenticación
       return res.status(401).json({
         error: true,
         mensaje: 'Error en la autenticación: usuario o contraseña incorrectos.'
       });
     }
 
-    // Autenticación correcta: generar token JWT
     const payload = {
       id: user.id,
       usuario: user.usuario,
@@ -139,32 +120,40 @@ async function login(req, res) {
       rol: user.rol
     };
 
-    const token = jwt.sign(payload, process.env.JWT_SECRET || 'hogar_style_secreto_2024', {
-      expiresIn: process.env.JWT_EXPIRES_IN || '24h'
-    });
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 
-    // Responder con mensaje de autenticación satisfactoria
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Autenticación satisfactoria.',
       datos: {
         id: user.id,
         nombre: user.nombre,
+        email: user.email,
         usuario: user.usuario,
         rol: user.rol,
         token,
-        expira_en: process.env.JWT_EXPIRES_IN || '24h'
+        expira_en: JWT_EXPIRES_IN
       }
     });
   } catch (error) {
     console.error('[authController.login] Error:', error.message);
-    res.status(500).json({
+    return res.status(500).json({
       error: true,
       mensaje: 'Error al iniciar sesión.'
     });
-  } finally {
-    conexion.release();
   }
 }
 
-module.exports = { register, login };
+/**
+ * GET /api/auth/me
+ * Devuelve los datos de la sesión actual a partir del token.
+ */
+async function perfil(req, res) {
+  return res.json({
+    error: false,
+    mensaje: 'Sesión consultada satisfactoriamente.',
+    datos: req.user
+  });
+}
+
+module.exports = { register, login, perfil };

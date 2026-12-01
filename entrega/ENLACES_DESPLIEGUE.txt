@@ -1,0 +1,123 @@
+===============================================================================
+ HOGAR STYLE - ENLACES DE DESPLIEGUE
+ Sistema de Control de Inventarios - Miscelanea Hogar Style
+ Actualizado: 2026-12-01
+===============================================================================
+
+ESTADO GENERAL: DESPLIEGUE PUBLICO PENDIENTE
+===============================================================================
+
+No se han aprovisionado aun los servicios en la nube. Por lo tanto, este
+archivo NO contiene URLs publicas reales y el sistema no debe presentarse como
+"en produccion". Las verificaciones realizadas hasta la fecha corresponden al
+entorno local.
+
+Cuando se complete el despliegue, reemplaza cada valor "<PENDIENTE...>" por la
+URL real verificada y registra la fecha de comprobacion.
+
+------------------------------------------------------------------------------
+ 1. REPOSITORIO
+------------------------------------------------------------------------------
+Repositorio GitHub:
+https://github.com/jchodigital-cell/api-hogar-style
+
+Rama de despliegue: main
+
+Estado: configurado localmente; push pendiente de confirmacion.
+
+------------------------------------------------------------------------------
+ 2. FRONTEND (NETLIFY)
+------------------------------------------------------------------------------
+URL publica:
+<PENDIENTE - https://<sitio>.netlify.app>
+
+Panel de Netlify:
+<PENDIENTE>
+
+Variable requerida:
+VITE_API_URL = <PENDIENTE - https://<backend>.onrender.com/api>
+
+Estado: NO DESPLEGADO.
+
+------------------------------------------------------------------------------
+ 3. BACKEND / API (RENDER)
+------------------------------------------------------------------------------
+URL base de la API:
+<PENDIENTE - https://<backend>.onrender.com>
+
+Health check:
+<PENDIENTE - https://<backend>.onrender.com/health>
+
+Swagger UI:
+<PENDIENTE - https://<backend>.onrender.com/api/docs>
+
+OpenAPI JSON:
+<PENDIENTE - https://<backend>.onrender.com/api/openapi.json>
+
+Panel de Render:
+<PENDIENTE>
+
+Variables requeridas (configurar en Render, nunca en el repositorio):
+NODE_ENV=production
+DATABASE_URL=mysql://<usuario>:<clave>@<host>:<puerto>/<base>
+DB_SSL=true
+JWT_SECRET=<secreto-aleatorio-de-32-o-mas-caracteres>
+CORS_ORIGINS=https://<sitio>.netlify.app
+CORS_ALLOW_NETLIFY=true
+
+Estado: NO DESPLEGADO.
+
+------------------------------------------------------------------------------
+ 4. BASE DE DATOS (MYSQL / MARIADB GESTIONADO)
+------------------------------------------------------------------------------
+Proveedor:
+<PENDIENTE>
+
+Host / puerto:
+<PENDIENTE - no publicar credenciales>
+
+Base de datos:
+<PENDIENTE>
+
+Estado: NO APROVISIONADA.
+
+Notas:
+- Aplicar database/schema.sql.
+- NO importar database/seed_demo.sql en produccion.
+- Crear el administrador con: npm run db:admin
+- Activar SSL y respaldos automaticos.
+
+------------------------------------------------------------------------------
+ 5. VERIFICACION PENDIENTE
+------------------------------------------------------------------------------
+[ ] MySQL gestionado creado y accesible con SSL.
+[ ] Esquema aplicado y administrador creado.
+[ ] Backend desplegado en Render.
+[ ] GET /health responde 200 con base_datos=ok.
+[ ] Swagger accesible.
+[ ] Frontend desplegado en Netlify.
+[ ] Login funcional desde el dominio de Netlify.
+[ ] CRUD de productos, inventario, alertas y reportes verificados.
+[ ] CORS restringido al dominio correcto.
+[ ] Rutas profundas recargan sin 404.
+[ ] URLs reales registradas en este archivo.
+[ ] docs/MATRIZ_PRUEBAS.md actualizado con evidencia de produccion.
+
+------------------------------------------------------------------------------
+ 6. REFERENCIAS
+------------------------------------------------------------------------------
+Guia de despliegue:
+docs/DESPLIEGUE.md
+
+Manual tecnico:
+docs/MANUAL_TECNICO.md
+
+Matriz de pruebas:
+docs/MATRIZ_PRUEBAS.md
+
+Paquete de entrega:
+entrega/LEEME_PRIMERO.md
+
+===============================================================================
+ FIN DEL ARCHIVO
+===============================================================================

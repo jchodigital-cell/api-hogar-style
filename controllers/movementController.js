@@ -2,9 +2,6 @@
  * controllers/movementController.js
  *
  * Consulta del historial (kardex) de movimientos de inventario.
- * Se agregó como complemento de solo lectura para que el Front-End en React
- * pueda mostrar el historial de entradas y salidas sin alterar la lógica
- * transaccional ya existente en inventoryController.js.
  *
  * Endpoint:
  *   GET /api/inventario/movimientos
@@ -15,25 +12,20 @@ const { pool } = require('../config/db');
 /**
  * GET /api/inventario/movimientos
  *
- * Lista los movimientos de inventario más recientes junto con el producto
- * y el usuario que los registró.
- *
- * Parámetros opcionales de consulta:
+ * Parámetros opcionales:
  *   - tipo: "entrada" | "salida"
  *   - producto_id: identificador del producto
- *   - limite: cantidad máxima de registros (por defecto 100, máximo 500)
+ *   - limite: cantidad máxima de registros (1 a 500, por defecto 100)
  */
 async function listarMovimientos(req, res) {
   try {
     const { tipo, producto_id } = req.query;
 
-    // Se limita el tamaño de la respuesta para proteger el rendimiento.
     const limiteSolicitado = Number.parseInt(req.query.limite, 10);
     const limite = Number.isNaN(limiteSolicitado)
       ? 100
       : Math.min(Math.max(limiteSolicitado, 1), 500);
 
-    // Construcción segura de filtros con parámetros preparados.
     const condiciones = [];
     const valores = [];
 
@@ -49,8 +41,15 @@ async function listarMovimientos(req, res) {
     }
 
     if (producto_id) {
+      const productoId = Number.parseInt(producto_id, 10);
+      if (Number.isNaN(productoId) || productoId <= 0) {
+        return res.status(400).json({
+          error: true,
+          mensaje: 'El producto_id debe ser un número entero positivo.'
+        });
+      }
       condiciones.push('m.producto_id = ?');
-      valores.push(producto_id);
+      valores.push(productoId);
     }
 
     const where = condiciones.length > 0 ? `WHERE ${condiciones.join(' AND ')}` : '';
@@ -76,28 +75,33 @@ async function listarMovimientos(req, res) {
       [...valores, limite]
     );
 
-    const resumen = movimientos.reduce(
+    const datos = movimientos.map((movimiento) => ({
+      ...movimiento,
+      cantidad: Number(movimiento.cantidad)
+    }));
+
+    const resumen = datos.reduce(
       (acumulado, movimiento) => {
         if (movimiento.tipo === 'entrada') {
-          acumulado.total_entradas += Number(movimiento.cantidad);
+          acumulado.total_entradas += movimiento.cantidad;
         } else {
-          acumulado.total_salidas += Number(movimiento.cantidad);
+          acumulado.total_salidas += movimiento.cantidad;
         }
         return acumulado;
       },
       { total_entradas: 0, total_salidas: 0 }
     );
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Movimientos de inventario consultados satisfactoriamente.',
-      total: movimientos.length,
+      total: datos.length,
       resumen,
-      datos: movimientos
+      datos
     });
   } catch (error) {
     console.error('[movementController.listarMovimientos] Error:', error.message);
-    res.status(500).json({
+    return res.status(500).json({
       error: true,
       mensaje: 'Error al consultar los movimientos de inventario.'
     });

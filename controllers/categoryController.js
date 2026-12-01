@@ -3,16 +3,14 @@
  *
  * Gestión de categorías de productos.
  *
- * IMPORTANTE SOBRE EL MODELO DE DATOS:
- * El esquema original de Hogar Style almacena la categoría como un campo de
- * texto (`productos.categoria`). Para respetar la estructura y las relaciones
- * existentes NO se creó una tabla nueva: las categorías se administran a partir
- * de los valores registrados en los productos.
+ * El esquema original almacena la categoría como texto (`productos.categoria`),
+ * por lo que las categorías se administran a partir de los valores registrados
+ * en los productos, sin crear tablas nuevas.
  *
- * Operaciones disponibles:
- *   GET    /api/categorias                    -> Lista categorías con indicadores
- *   PUT    /api/categorias/:nombre            -> Renombra una categoría
- *   DELETE /api/categorias/:nombre            -> Deja los productos sin categoría
+ * Endpoints:
+ *   GET    /api/categorias           -> Lista categorías con indicadores
+ *   PUT    /api/categorias/:nombre   -> Renombra una categoría
+ *   DELETE /api/categorias/:nombre   -> Deja los productos sin categoría
  */
 
 const { pool } = require('../config/db');
@@ -21,10 +19,9 @@ const CATEGORIA_SIN_ASIGNAR = 'Sin categoría';
 
 /**
  * Convierte el nombre recibido por URL al valor almacenado en la base de datos.
- * La categoría "Sin categoría" representa los valores NULL o vacíos.
  *
  * @param {string} nombre Nombre recibido en la ruta.
- * @returns {string|null} Valor para usar en la columna `categoria`.
+ * @returns {string|null} Valor para la columna `categoria`.
  */
 function normalizarCategoria(nombre) {
   const valor = String(nombre || '').trim();
@@ -34,8 +31,7 @@ function normalizarCategoria(nombre) {
 
 /**
  * GET /api/categorias
- * Devuelve las categorías activas con cantidad de productos, existencias y
- * valor del inventario. Se calcula en tiempo real desde la tabla productos.
+ * Categorías activas con cantidad de productos, existencias y valor.
  */
 async function listarCategorias(req, res) {
   try {
@@ -52,7 +48,6 @@ async function listarCategorias(req, res) {
       [CATEGORIA_SIN_ASIGNAR, CATEGORIA_SIN_ASIGNAR]
     );
 
-    // Normaliza los valores numéricos que MySQL entrega como texto (DECIMAL/BIGINT).
     const datos = categorias.map((categoria) => ({
       ...categoria,
       total_productos: Number(categoria.total_productos),
@@ -61,7 +56,7 @@ async function listarCategorias(req, res) {
       productos_bajo_stock: Number(categoria.productos_bajo_stock)
     }));
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Categorías consultadas satisfactoriamente.',
       total: datos.length,
@@ -69,36 +64,19 @@ async function listarCategorias(req, res) {
     });
   } catch (error) {
     console.error('[categoryController.listarCategorias] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al consultar las categorías.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al consultar las categorías.' });
   }
 }
 
 /**
  * PUT /api/categorias/:nombre
- * Renombra una categoría en todos los productos que la utilizan.
- * Si el nuevo nombre ya existe, las categorías se fusionan.
- *
- * Body: { "nuevo_nombre": "Aseo" }
+ * Renombra una categoría en todos los productos que la usan.
  */
 async function renombrarCategoria(req, res) {
-  const conexion = await pool.getConnection();
+  let conexion;
   try {
     const categoriaActual = normalizarCategoria(req.params.nombre);
     const nuevoNombre = String(req.body?.nuevo_nombre || '').trim();
-
-    if (!nuevoNombre) {
-      return res.status(400).json({
-        error: true,
-        mensaje: 'El nuevo nombre de la categoría es obligatorio.'
-      });
-    }
-
-    if (nuevoNombre.length > 100) {
-      return res.status(400).json({
-        error: true,
-        mensaje: 'El nombre de la categoría no puede superar los 100 caracteres.'
-      });
-    }
 
     if (!categoriaActual) {
       return res.status(400).json({
@@ -114,6 +92,7 @@ async function renombrarCategoria(req, res) {
       });
     }
 
+    conexion = await pool.getConnection();
     await conexion.beginTransaction();
 
     const [resultado] = await conexion.query(
@@ -131,7 +110,7 @@ async function renombrarCategoria(req, res) {
 
     await conexion.commit();
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Categoría actualizada satisfactoriamente.',
       datos: {
@@ -141,21 +120,20 @@ async function renombrarCategoria(req, res) {
       }
     });
   } catch (error) {
-    await conexion.rollback();
+    if (conexion) await conexion.rollback().catch(() => {});
     console.error('[categoryController.renombrarCategoria] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al actualizar la categoría.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al actualizar la categoría.' });
   } finally {
-    conexion.release();
+    if (conexion) conexion.release();
   }
 }
 
 /**
  * DELETE /api/categorias/:nombre
- * Elimina la categoría de los productos que la usan (los deja "Sin categoría").
- * No elimina productos, conservando el historial del inventario.
+ * Deja sin categoría a los productos que usan la categoría indicada.
  */
 async function eliminarCategoria(req, res) {
-  const conexion = await pool.getConnection();
+  let conexion;
   try {
     const categoria = normalizarCategoria(req.params.nombre);
 
@@ -166,6 +144,7 @@ async function eliminarCategoria(req, res) {
       });
     }
 
+    conexion = await pool.getConnection();
     await conexion.beginTransaction();
 
     const [resultado] = await conexion.query(
@@ -183,7 +162,7 @@ async function eliminarCategoria(req, res) {
 
     await conexion.commit();
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Categoría eliminada. Los productos quedaron sin categoría.',
       datos: {
@@ -192,11 +171,11 @@ async function eliminarCategoria(req, res) {
       }
     });
   } catch (error) {
-    await conexion.rollback();
+    if (conexion) await conexion.rollback().catch(() => {});
     console.error('[categoryController.eliminarCategoria] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al eliminar la categoría.' });
+    return res.status(500).json({ error: true, mensaje: 'Error al eliminar la categoría.' });
   } finally {
-    conexion.release();
+    if (conexion) conexion.release();
   }
 }
 

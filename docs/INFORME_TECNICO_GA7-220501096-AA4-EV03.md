@@ -6,7 +6,7 @@
 | **Programa de formación** | Análisis y Desarrollo de Software (ADSO) |
 | **Evidencia** | GA7-220501096-AA4-EV03 — Construcción del Front-End con React JS |
 | **Proyecto formativo** | Sistema de Control de Inventarios — Miscelánea Hogar Style |
-| **Tecnologías principales** | React JS 18, Vite 5, React Router 6, Axios, Node.js, Express, MySQL |
+| **Tecnologías principales** | React JS 18, Vite 7, React Router 7, Axios, Node.js, Express, MySQL |
 | **Repositorio** | `Web_API_Hogar_Style` (Git, rama `main`) |
 | **Fecha del informe** | 17 de noviembre de 2026 |
 | **Aprendiz** | Juan Carlos Hernández Olivar |
@@ -16,7 +16,7 @@
 
 ## Resumen ejecutivo
 
-Se construyó el Front-End del Sistema de Control de Inventarios de la Miscelánea Hogar Style con **React JS 18**, **Vite**, **React Router 6** y **Axios**, consumiendo la API REST previamente desarrollada en Node.js, Express y MySQL. La aplicación implementa los módulos de autenticación, dashboard, productos, categorías, inventario (entradas y salidas), alertas de stock mínimo, reportes, usuarios y configuración.
+Se construyó el Front-End del Sistema de Control de Inventarios de la Miscelánea Hogar Style con **React JS 18**, **Vite**, **React Router 7** y **Axios**, consumiendo la API REST previamente desarrollada en Node.js, Express y MySQL. La aplicación implementa los módulos de autenticación, dashboard, productos, categorías, inventario (entradas y salidas), alertas de stock mínimo, reportes, usuarios y configuración.
 
 El resultado es una **Single Page Application (SPA)** con rutas protegidas por sesión y por rol, componentes reutilizables, formularios validados, confirmaciones, notificaciones, estados de carga, manejo centralizado de errores, diseño responsivo y la identidad visual corporativa (`#2C3E50`, `#FFFFFF`, `#27AE60`, `#E74C3C`, `#7F8C8D`).
 
@@ -123,7 +123,7 @@ La evidencia se apoya en artefactos verificables del ciclo de vida del software,
 | React JS | 18.3.1 | Componentes, estado y composición de la interfaz |
 | React DOM | 18.3.1 | Renderizado en el navegador |
 | Vite | 5.4.x | Servidor de desarrollo, proxy y empaquetado |
-| React Router DOM | 6.30.1 | Rutas SPA, rutas anidadas y protección |
+| React Router DOM | 7.18.7 | Rutas SPA, rutas anidadas y protección |
 | Axios | 1.7.x | Cliente HTTP e interceptores |
 | Lucide React | 0.468.0 | Iconografía SVG |
 | CSS3 | — | Variables, Grid, Flexbox, media queries e impresión |
@@ -542,7 +542,7 @@ frontend/dist/
 | Frontend | `http://localhost:5173` |
 | Base de datos | MySQL de XAMPP, `db_hogar_style` |
 | Node.js | 24.18.1 |
-| Build | Vite 5.4.21 |
+| Build | Vite 7.3.8 |
 
 ### 15.2 Matriz de pruebas
 
@@ -652,7 +652,7 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=db_hogar_style
-JWT_SECRET=hogar_style_secreto_2024
+JWT_SECRET=<secreto-aleatorio-de-32-o-mas-caracteres>
 JWT_EXPIRES_IN=24h
 ```
 
@@ -810,6 +810,50 @@ El paquete se genera en `frontend/dist/`. Para desplegarlo, sirva esa carpeta co
 | **Proxy** | Reenvío de peticiones del servidor de desarrollo hacia la API |
 | **Kardex** | Registro cronológico de entradas y salidas de inventario |
 | **Responsive** | Diseño que se adapta a distintos tamaños de pantalla |
+
+---
+
+## Anexo E. Endurecimiento y preparación de despliegue (versión 1.1.0)
+
+Después de la entrega inicial del Front-End se ejecutó una fase de revisión integral del sistema con el objetivo de dejarlo listo para operación real y despliegue en la nube, **sin reemplazar la arquitectura existente ni el motor MySQL**.
+
+### E.1 Cambios técnicos
+
+| Área | Mejora |
+|---|---|
+| Seguridad HTTP | Helmet, compresión, límite de payload y rate limiting global/autenticación |
+| CORS | Lista blanca por variable de entorno y soporte para subdominios Netlify |
+| Validación | Esquemas Joi para todos los endpoints de escritura con `stripUnknown` |
+| Autenticación | Verificación del usuario, rol y estado **contra la base de datos** en cada petición |
+| Registro público | Fuerza rol `vendedor`; la elevación de rol solo se hace desde administración |
+| Inventario | Transacciones con `FOR UPDATE`, kardex y ajuste automático al editar stock |
+| Alertas | Sincronización automática al crear, editar, entrar, salir y listar |
+| Base de datos | `DATABASE_URL`, SSL/CA, reintentos, pool robusto y arranque degradado |
+| Observabilidad | `/health` y `/api/health` con estado de BD, latencia y uptime |
+| Documentación | Swagger/OpenAPI 3 y documentos de arquitectura, manuales y pruebas |
+| Base de datos | Separación en `create_database.sql`, `schema.sql` y `seed_demo.sql` |
+| Operación | Scripts de administrador, exportación e importación |
+| Despliegue | `netlify.toml`, `render.yaml`, `Procfile`, `_redirects` y plantillas de entorno |
+
+### E.2 Pruebas
+
+- **32 pruebas automatizadas** aprobadas (`tests/validacion.test.js`, `tests/alertas.test.js`, `tests/api.test.js`).
+- Pruebas manuales de autenticación, roles, CRUD, inventario, alertas, reportes y usuarios contra MariaDB real.
+- Verificación de resiliencia: con MySQL detenido, `/health` responde `503` y la API permanece activa; al reiniciar MySQL vuelve a `200`.
+- Verificación de CORS en modo producción: origen Netlify permitido (`200`) y origen ajeno bloqueado (`403`).
+- Matriz completa en [`MATRIZ_PRUEBAS.md`](MATRIZ_PRUEBAS.md).
+
+### E.3 Estado del despliegue
+
+La configuración para **Netlify + Render + MySQL gestionado** está versionada y documentada. El despliegue público **no se ha ejecutado** porque requiere autorización, cuentas y credenciales de los proveedores. Las URLs reales se registrarán en [`../ENLACES_DESPLIEGUE.txt`](../ENLACES_DESPLIEGUE.txt).
+
+### E.4 Documentos complementarios
+
+- [`ARQUITECTURA.md`](ARQUITECTURA.md)
+- [`MANUAL_TECNICO.md`](MANUAL_TECNICO.md)
+- [`MANUAL_USUARIO.md`](MANUAL_USUARIO.md)
+- [`MATRIZ_PRUEBAS.md`](MATRIZ_PRUEBAS.md)
+- [`DESPLIEGUE.md`](DESPLIEGUE.md)
 
 ---
 

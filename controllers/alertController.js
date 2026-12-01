@@ -2,8 +2,6 @@
  * controllers/alertController.js
  *
  * Operaciones complementarias sobre las alertas de stock mínimo.
- * Se separaron de alertsReportsController.js para conservar intacta la lógica
- * de consulta y configuración ya existente.
  *
  * Endpoint:
  *   PUT /api/alertas/:id/resolver -> Marca una alerta como resuelta
@@ -13,16 +11,14 @@ const { pool } = require('../config/db');
 
 /**
  * PUT /api/alertas/:id/resolver
- * Marca manualmente una alerta como resuelta. Las entradas de inventario que
- * superan el stock mínimo también resuelven las alertas automáticamente.
+ * Marca manualmente una alerta como resuelta.
  */
 async function resolverAlerta(req, res) {
-  const conexion = await pool.getConnection();
   try {
     const { id } = req.params;
 
-    const [alertas] = await conexion.query(
-      'SELECT id, estado FROM alertas_inventario WHERE id = ?',
+    const [alertas] = await pool.query(
+      'SELECT id, estado FROM alertas_inventario WHERE id = ? LIMIT 1',
       [id]
     );
 
@@ -34,23 +30,21 @@ async function resolverAlerta(req, res) {
       return res.status(409).json({ error: true, mensaje: 'La alerta ya fue resuelta.' });
     }
 
-    await conexion.query(
+    await pool.query(
       `UPDATE alertas_inventario
        SET estado = 'resuelta', fecha_resolucion = NOW()
        WHERE id = ? AND estado = 'activa'`,
       [id]
     );
 
-    res.json({
+    return res.json({
       error: false,
       mensaje: 'Alerta resuelta satisfactoriamente.',
       datos: { id: Number(id), estado: 'resuelta' }
     });
   } catch (error) {
     console.error('[alertController.resolverAlerta] Error:', error.message);
-    res.status(500).json({ error: true, mensaje: 'Error al resolver la alerta.' });
-  } finally {
-    conexion.release();
+    return res.status(500).json({ error: true, mensaje: 'Error al resolver la alerta.' });
   }
 }
 

@@ -1,0 +1,352 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Hogar Style - Control de Inventarios",
+    "description": "API REST para autenticación, productos, categorías, inventario, alertas, reportes y usuarios de la Miscelánea Hogar Style.",
+    "version": "1.1.0",
+    "contact": {
+      "name": "Repositorio del proyecto",
+      "url": "https://github.com/jchodigital-cell/api-hogar-style"
+    }
+  },
+  "servers": [
+    { "url": "/", "description": "Servidor actual" }
+  ],
+  "tags": [
+    { "name": "Sistema" },
+    { "name": "Autenticación" },
+    { "name": "Productos" },
+    { "name": "Categorías" },
+    { "name": "Inventario" },
+    { "name": "Alertas" },
+    { "name": "Reportes" },
+    { "name": "Usuarios" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "boolean", "example": true },
+          "mensaje": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["usuario", "password"],
+        "properties": {
+          "usuario": { "type": "string", "example": "admin" },
+          "password": { "type": "string", "example": "admin123" }
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "codigo": { "type": "string", "example": "PROD-001" },
+          "nombre": { "type": "string", "example": "Jabón Líquido 500ml" },
+          "descripcion": { "type": "string" },
+          "categoria": { "type": "string", "example": "Limpieza" },
+          "precio_unitario": { "type": "number", "example": 2.5 },
+          "stock_actual": { "type": "integer", "example": 12 },
+          "stock_minimo": { "type": "integer", "example": 5 },
+          "estado": { "type": "string", "enum": ["activo", "inactivo"] }
+        }
+      },
+      "Movimiento": {
+        "type": "object",
+        "required": ["producto_id", "cantidad"],
+        "properties": {
+          "producto_id": { "type": "integer", "example": 1 },
+          "cantidad": { "type": "integer", "minimum": 1, "example": 10 },
+          "motivo": { "type": "string", "example": "Compra al proveedor" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Sistema"],
+        "summary": "Estado de la API y de la base de datos",
+        "responses": {
+          "200": { "description": "API y BD operativas" },
+          "503": { "description": "API activa, BD no disponible" }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["Sistema"],
+        "summary": "Alias del health check",
+        "responses": { "200": { "description": "OK" }, "503": { "description": "BD no disponible" } }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Iniciar sesión",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "Token JWT y datos del usuario" },
+          "401": { "description": "Credenciales incorrectas" },
+          "403": { "description": "Cuenta inactiva" }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Registro público (siempre crea rol vendedor)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nombre", "email", "usuario", "password"],
+                "properties": {
+                  "nombre": { "type": "string", "example": "Juan Pérez" },
+                  "email": { "type": "string", "example": "juan@email.com" },
+                  "usuario": { "type": "string", "example": "juanp" },
+                  "password": { "type": "string", "minLength": 6, "example": "123456" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuario creado como vendedor" },
+          "409": { "description": "Usuario o correo duplicado" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Autenticación"],
+        "summary": "Sesión actual",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Datos del usuario autenticado" }, "401": { "description": "No autorizado" } }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": ["Productos"],
+        "summary": "Listar productos activos",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Listado de productos" } }
+      },
+      "post": {
+        "tags": ["Productos"],
+        "summary": "Registrar producto",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Producto" } } }
+        },
+        "responses": {
+          "201": { "description": "Producto creado" },
+          "403": { "description": "Rol sin permiso" },
+          "409": { "description": "Código duplicado" }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "get": {
+        "tags": ["Productos"],
+        "summary": "Consultar producto",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Producto" }, "404": { "description": "No encontrado" } }
+      },
+      "put": {
+        "tags": ["Productos"],
+        "summary": "Actualizar producto",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Producto" } } }
+        },
+        "responses": { "200": { "description": "Producto actualizado" }, "404": { "description": "No encontrado" } }
+      },
+      "delete": {
+        "tags": ["Productos"],
+        "summary": "Desactivar producto (eliminación lógica)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Producto inactivo" }, "403": { "description": "Solo administrador" } }
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "tags": ["Categorías"],
+        "summary": "Listar categorías derivadas de productos",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Categorías con indicadores" } }
+      }
+    },
+    "/api/categorias/{nombre}": {
+      "put": {
+        "tags": ["Categorías"],
+        "summary": "Renombrar categoría",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "nombre", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "nuevo_nombre": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "Categoría renombrada" }, "403": { "description": "Solo administrador" } }
+      },
+      "delete": {
+        "tags": ["Categorías"],
+        "summary": "Eliminar categoría (productos quedan sin categoría)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "nombre", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Categoría eliminada" }, "403": { "description": "Solo administrador" } }
+      }
+    },
+    "/api/inventario/actual": {
+      "get": {
+        "tags": ["Inventario"],
+        "summary": "Inventario actual y productos bajo mínimo",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Inventario" } }
+      }
+    },
+    "/api/inventario/movimientos": {
+      "get": {
+        "tags": ["Inventario"],
+        "summary": "Historial de movimientos (kardex)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "tipo", "in": "query", "schema": { "type": "string", "enum": ["entrada", "salida"] } },
+          { "name": "producto_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limite", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 500 } }
+        ],
+        "responses": { "200": { "description": "Movimientos" } }
+      }
+    },
+    "/api/inventario/entrada": {
+      "post": {
+        "tags": ["Inventario"],
+        "summary": "Registrar entrada",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Movimiento" } } }
+        },
+        "responses": { "201": { "description": "Entrada registrada" }, "404": { "description": "Producto no encontrado" } }
+      }
+    },
+    "/api/inventario/salida": {
+      "post": {
+        "tags": ["Inventario"],
+        "summary": "Registrar salida",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Movimiento" } } }
+        },
+        "responses": { "200": { "description": "Salida registrada" }, "409": { "description": "Stock insuficiente" } }
+      }
+    },
+    "/api/alertas/activas": {
+      "get": {
+        "tags": ["Alertas"],
+        "summary": "Alertas activas de stock mínimo",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Alertas" } }
+      }
+    },
+    "/api/alertas/configurar": {
+      "post": {
+        "tags": ["Alertas"],
+        "summary": "Configurar stock mínimo",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["producto_id", "stock_minimo"],
+                "properties": {
+                  "producto_id": { "type": "integer" },
+                  "stock_minimo": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Alerta configurada" } }
+      }
+    },
+    "/api/alertas/{id}/resolver": {
+      "put": {
+        "tags": ["Alertas"],
+        "summary": "Resolver alerta",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Alerta resuelta" } }
+      }
+    },
+    "/api/reportes/inventario": {
+      "get": {
+        "tags": ["Reportes"],
+        "summary": "Reporte de inventario",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Reporte" } }
+      }
+    },
+    "/api/reportes/mas-vendidos": {
+      "get": {
+        "tags": ["Reportes"],
+        "summary": "Productos más vendidos",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "dias", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 } }],
+        "responses": { "200": { "description": "Reporte" } }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": ["Usuarios"],
+        "summary": "Listar usuarios",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Usuarios" }, "403": { "description": "Solo administrador" } }
+      },
+      "post": {
+        "tags": ["Usuarios"],
+        "summary": "Crear usuario",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Usuario creado" }, "403": { "description": "Solo administrador" } }
+      }
+    },
+    "/api/usuarios/{id}": {
+      "put": {
+        "tags": ["Usuarios"],
+        "summary": "Actualizar usuario",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Usuario actualizado" } }
+      },
+      "delete": {
+        "tags": ["Usuarios"],
+        "summary": "Desactivar usuario",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Usuario inactivo" } }
+      }
+    }
+  }
+}

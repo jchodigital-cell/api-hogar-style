@@ -78,7 +78,7 @@ export function obtenerMensajeError(error, fallback = 'Ocurrió un error inesper
       return 'La solicitud tardó demasiado. Verifica que el backend esté en ejecución.';
     }
     if (!error.response) {
-      return 'No fue posible conectar con la API. Verifica que el backend esté activo en http://localhost:3000.';
+      return `No fue posible conectar con la API (${API_BASE_URL}). Verifica que el backend esté activo y que CORS permita este dominio.`;
     }
     return `Error ${error.response.status}: ${error.message}`;
   }

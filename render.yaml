@@ -1,0 +1,46 @@
+# ============================================================================
+# RENDER - Backend Node.js (API Hogar Style)
+# ============================================================================
+# Despliegue:
+#   1. Sube el repositorio a GitHub.
+#   2. En Render: New > Blueprint > conecta el repositorio.
+#   3. Render leerá este archivo y creará el servicio web.
+#   4. Configura DATABASE_URL y CORS_ORIGINS en el panel de Render.
+#
+# Health check: /health
+# ============================================================================
+
+services:
+  - type: web
+    name: api-hogar-style
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 24h
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CORS_ALLOW_NETLIFY
+        value: "true"
+      - key: RATE_LIMIT_MAX
+        value: "600"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "20"

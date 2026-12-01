@@ -1,33 +1,34 @@
 /**
  * middleware/authMiddleware.js
- * 
- * Middleware para proteger rutas que requieren autenticación.
- * Verifica el token JWT enviado en el encabezado Authorization.
- * 
- * Formato del encabezado (Bearer Token):
+ *
+ * Middleware de autenticación con JWT.
+ *
+ * Además de verificar la firma y la expiración del token, consulta el usuario
+ * en la base de datos para comprobar que:
+ *   - La cuenta siga existiendo.
+ *   - La cuenta siga activa (una desactivación surte efecto de inmediato).
+ *   - El rol actual sea el de la base de datos (evita privilegios obsoletos).
+ *
+ * Formato esperado del encabezado:
  *   Authorization: Bearer <token_jwt>
- * 
- * Si el token es válido, se adjunta el objeto usuario a req.user y se permite el acceso.
- * Si no, se devuelve un error 401 (No autorizado).
  */
 
 const jwt = require('jsonwebtoken');
+const { pool } = require('../config/db');
+const { JWT_SECRET } = require('../config/jwt');
 
 /**
- * Verifica la validez del token JWT en cada petición protegida.
- * 
- * @param {Object} req - Objeto de solicitud de Express
- * @param {Object} res - Objeto de respuesta de Express
- * @param {Function} next - Función para pasar al siguiente middleware
+ * Verifica el token JWT y el estado actual del usuario.
+ *
+ * @param {object} req Solicitud de Express.
+ * @param {object} res Respuesta de Express.
+ * @param {Function} next Siguiente middleware.
+ * @returns {Promise<void>}
  */
-function autenticarToken(req, res, next) {
-  // Leer el encabezado Authorization
-  const authHeader = req.headers['authorization'];
+async function autenticarToken(req, res, next) {
+  const authHeader = req.headers.authorization || req.headers['authorization'];
+  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
-  // Se espera el formato: "Bearer <token>"
-  const token = authHeader && authHeader.split(' ')[1];
-
-  // Si no hay token, denegar el acceso
   if (!token) {
     return res.status(401).json({
       error: true,
@@ -36,20 +37,55 @@ function autenticarToken(req, res, next) {
     });
   }
 
-  // Verificar el token con la clave secreta definida en .env
-  jwt.verify(token, process.env.JWT_SECRET || 'hogar_style_secreto_2024', (err, usuario) => {
-    if (err) {
-      return res.status(403).json({
+  let payload;
+  try {
+    payload = jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    return res.status(401).json({
+      error: true,
+      mensaje: 'Token inválido o expirado.',
+      instruccion: 'Vuelve a iniciar sesión para obtener un nuevo token.'
+    });
+  }
+
+  try {
+    const [filas] = await pool.query(
+      'SELECT id, nombre, email, usuario, rol, estado FROM usuarios WHERE id = ? LIMIT 1',
+      [payload.id]
+    );
+
+    if (filas.length === 0) {
+      return res.status(401).json({
         error: true,
-        mensaje: 'Token inválido o expirado.',
-        instruccion: 'Vuelve a iniciar sesión para obtener un nuevo token.'
+        mensaje: 'El usuario del token ya no existe.'
       });
     }
 
-    // Token válido: adjuntar datos del usuario a la solicitud para usarlos en el controlador
-    req.user = usuario;
-    next();
-  });
+    const usuario = filas[0];
+
+    if (usuario.estado !== 'activo') {
+      return res.status(403).json({
+        error: true,
+        mensaje: 'La cuenta está inactiva. Contacta al administrador.'
+      });
+    }
+
+    req.user = {
+      id: usuario.id,
+      nombre: usuario.nombre,
+      email: usuario.email,
+      usuario: usuario.usuario,
+      rol: usuario.rol
+    };
+
+    return next();
+  } catch (error) {
+    console.error('[authMiddleware] Error al verificar usuario:', error.message);
+    return res.status(503).json({
+      error: true,
+      mensaje: 'No fue posible verificar la sesión porque la base de datos no está disponible.'
+    });
+  }
 }
 
 module.exports = { autenticarToken };

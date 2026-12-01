@@ -1,96 +1,233 @@
-# 🏪 Sistema de Control de Inventarios — API REST + Front-End React
-## Miscelánea Hogar Style
+# 🏪 HOGAR STYLE — Sistema de Control de Inventarios
 
-Sistema completo para el proyecto formativo de **Miscelánea Hogar Style**: una **API REST** desarrollada en **Node.js** con **Express.js** y **MySQL** (XAMPP), y un **Front-End en React JS** (Vite + React Router + Axios) que consume esa API.
+**API REST (Node.js + Express + MySQL/MariaDB) + Front-End SPA (React + Vite) + preparación de despliegue en Netlify/Render.**
 
-> **Evidencias SENA:**
-> - Construcción de API o endpoint.
-> - **GA7-220501096-AA4-EV03** — Construcción del Front-End con React JS.
+Proyecto formativo SENA **ADSO** · Evidencias **GA7-220501096-AA4-EV03** (Front-End React JS) y construcción de API/endpoints.
 
 ---
 
-## 📋 Tabla de Contenidos
+## 📌 Estado del proyecto
 
-1. [Descripción del proyecto](#descripción)
-2. [Funcionalidades incluidas](#funcionalidades-incluidas)
-3. [Front-End React JS](#front-end-react-js)
-4. [Requisitos previos](#requisitos-previos)
-5. [Instalación y configuración](#instalación-y-configuración)
-6. [Base de datos MySQL (XAMPP)](#base-de-datos-mysql-xampp)
-7. [Variables de entorno](#variables-de-entorno)
-8. [Endpoints de la API](#endpoints-de-la-api)
-9. [Colección de Postman](#colección-de-postman)
-10. [Estructura del proyecto](#estructura-del-proyecto)
-11. [Documentación y capturas](#documentación-y-capturas)
-12. [Control de versiones (GitHub)](#control-de-versiones-github)
-13. [Autor y licencia](#autor-y-licencia)
+| Componente | Estado |
+|---|---|
+| API REST | ✅ Implementada, endurecida y probada en local contra MariaDB 10.4 |
+| Base de datos | ✅ Esquema portable (`database/schema.sql`), datos demo opcionales y scripts de exportación/importación |
+| Front-End React | ✅ Implementado, compilación de producción verificada |
+| Pruebas automatizadas | ✅ `npm test` — 32 pruebas unitarias y de integración |
+| Documentación | ✅ README, arquitectura, manuales, matriz de pruebas y guía de despliegue |
+| Despliegue público | ⏳ **Pendiente**: requiere autorización, cuentas y credenciales de los proveedores |
+| URL de producción | ⏳ Ver [`ENLACES_DESPLIEGUE.txt`](ENLACES_DESPLIEGUE.txt) |
+
+> ⚠️ Este repositorio **no declara servicios públicos activos**. Hasta completar el aprovisionamiento, todas las verificaciones documentadas corresponden al entorno local (`http://localhost:3000` y `http://localhost:5173`).
 
 ---
 
 ## 📖 Descripción
 
-Esta API implementa los servicios necesarios para el **Sistema de Control de Inventarios de Miscelánea Hogar Style**, basado en el mapa mental del proyecto. Incluye:
+Sistema para administrar el inventario de **Miscelánea Hogar Style**: productos, categorías, existencias, entradas, salidas, alertas de stock mínimo, reportes, usuarios y configuración.
 
-- **Autenticación:** registro e inicio de sesión de usuarios.
-- **Gestión de productos:** registrar, actualizar, eliminar y listar productos.
-- **Gestión de inventario:** registrar entradas y salidas, consultar inventario actual.
-- **Alertas y reportes:** configurar alerta de stock mínimo, ver alertas activas, generar reportes de inventario y de productos más vendidos.
-
----
-
-## ✨ Funcionalidades incluidas
-
-| Módulo | Servicio | Endpoint | Método |
-|--------|----------|----------|--------|
-| **Autenticación** | Registro de usuario | `/api/auth/register` | POST |
-| **Autenticación** | Inicio de sesión | `/api/auth/login` | POST |
-| **Gestión de Productos** | Registrar producto | `/api/productos` | POST |
-| **Gestión de Productos** | Actualizar producto | `/api/productos/:id` | PUT |
-| **Gestión de Productos** | Eliminar producto | `/api/productos/:id` | DELETE |
-| **Gestión de Productos** | Listar productos | `/api/productos` | GET |
-| **Gestión de Inventario** | Registrar entrada | `/api/inventario/entrada` | POST |
-| **Gestión de Inventario** | Registrar salida | `/api/inventario/salida` | POST |
-| **Gestión de Inventario** | Consultar inventario actual | `/api/inventario/actual` | GET |
-| **Alertas y Reportes** | Configurar alerta stock mínimo | `/api/alertas/configurar` | POST |
-| **Alertas y Reportes** | Ver alertas activas | `/api/alertas/activas` | GET |
-| **Alertas y Reportes** | Reporte de inventario | `/api/reportes/inventario` | GET |
-| **Alertas y Reportes** | Reporte productos más vendidos | `/api/reportes/mas-vendidos` | GET |
-| **Alertas y Reportes** | Resolver alerta manualmente | `/api/alertas/:id/resolver` | PUT |
-| **Categorías** | Listar categorías (derivadas) | `/api/categorias` | GET |
-| **Categorías** | Renombrar categoría | `/api/categorias/:nombre` | PUT |
-| **Categorías** | Eliminar categoría | `/api/categorias/:nombre` | DELETE |
-| **Inventario** | Historial de movimientos | `/api/inventario/movimientos` | GET |
-| **Usuarios** | Listar / crear / actualizar / eliminar | `/api/usuarios` | GET, POST, PUT, DELETE |
-| **Sistema** | Verificación de API y MySQL | `/api/health` | GET |
-
-> 🔐 Las rutas protegidas requieren un **token JWT** obtenido tras iniciar sesión correctamente. Se envía en el encabezado `Authorization: Bearer <token>`. Las operaciones administrativas de usuarios y categorías exigen el rol **administrador**; las escrituras de productos e inventario se validan con `middleware/roleMiddleware.js` según la matriz de roles.
+- Backend: **Node.js 18+**, **Express 4**, **MySQL/MariaDB**, **JWT**, **bcrypt**, **Joi**, **Helmet**, **express-rate-limit**, **compression**.
+- Frontend: **React 18**, **Vite 7**, **React Router 7**, **Axios**, **Lucide**.
+- Base de datos: **MySQL 8.x / MariaDB 10.4+**, compatible con proveedores gestionados.
+- Documentación interactiva: **Swagger UI** en `/api/docs` y OpenAPI 3 en `/api/openapi.json`.
 
 ---
 
-## 🖥️ Front-End React JS
+## ✨ Módulos funcionales
 
-La carpeta [`frontend/`](frontend/) contiene el cliente web de la evidencia **GA7-220501096-AA4-EV03**, construido con **React JS 18 + Vite + React Router 6 + Axios**. Consume exclusivamente la API REST de este repositorio; no reemplaza el backend ni contiene credenciales de MySQL.
-
-### Módulos implementados
-
-| Módulo | Ruta | Funcionalidad |
+| Módulo | Rutas del frontend | Capacidades |
 |---|---|---|
-| Login | `/login` | Autenticación JWT con accesos de demostración |
+| Autenticación | `/login` | Login con JWT, sesión persistente, cierre por token inválido |
 | Dashboard | `/dashboard` | Indicadores, distribución por categoría, alertas, movimientos y más vendidos |
-| Productos | `/productos` | CRUD, búsqueda, filtros, orden, paginación y CSV |
+| Productos | `/productos` | CRUD, búsqueda, filtros, orden, paginación y exportación CSV |
 | Categorías | `/categorias` | Categorías derivadas de productos: renombrar y eliminar |
-| Existencias | `/inventario` | Stock actual e historial de movimientos |
-| Entradas / Salidas | `/inventario/entradas`, `/inventario/salidas` | Movimientos con validación y confirmación |
-| Alertas | `/alertas` | Productos bajo mínimo, alertas activas y umbrales |
-| Reportes | `/reportes` | Inventario y más vendidos, CSV e impresión |
+| Existencias | `/inventario` | Stock actual e historial (kardex) |
+| Entradas | `/inventario/entradas` | Registro transaccional de entradas con motivo |
+| Salidas | `/inventario/salidas` | Registro transaccional de salidas con validación de stock |
+| Alertas | `/alertas` | Alertas automáticas, umbral mínimo y resolución |
+| Reportes | `/reportes` | Inventario y productos más vendidos, CSV e impresión |
 | Usuarios | `/usuarios` | Administración de cuentas y roles (solo administrador) |
-| Configuración | `/configuracion` | Estado de API/MySQL, sesión y preferencias |
+| Configuración | `/configuracion` | Estado real de API/MySQL, sesión y preferencias |
 
-Incluye rutas protegidas por sesión y por rol, páginas 403/404, diseño responsivo, notificaciones, validaciones y estilos de impresión. La matriz de permisos está en `frontend/src/config/permissions.js` y se refuerza en el backend con `middleware/roleMiddleware.js`.
+### Roles y permisos
 
-### Inicio rápido del Front-End
+| Acción | administrador | bodeguero | vendedor |
+|---|:---:|:---:|:---:|
+| Ver productos, inventario, alertas y reportes | ✅ | ✅ | ✅ |
+| Crear/editar productos | ✅ | ✅ | ❌ |
+| Desactivar productos | ✅ | ❌ | ❌ |
+| Registrar entradas | ✅ | ✅ | ❌ |
+| Registrar salidas | ✅ | ✅ | ✅ |
+| Administrar usuarios | ✅ | ❌ | ❌ |
+| Renombrar/eliminar categorías | ✅ | ❌ | ❌ |
 
-Con el backend y MySQL en ejecución:
+El backend vuelve a validar el rol contra la base de datos en cada petición: un token con rol manipulado o un usuario desactivado no obtiene acceso.
+
+---
+
+## 🧱 Arquitectura
+
+```text
+Navegador (React SPA)
+   │  HTTPS + JWT (Authorization: Bearer)
+   ▼
+Netlify — frontend estático (Vite build)
+   │  VITE_API_URL
+   ▼
+Render — API REST Node.js/Express
+   │  DATABASE_URL + SSL
+   ▼
+MySQL/MariaDB gestionado (o XAMPP en local)
+```
+
+Capas del backend:
+
+```text
+routes/        → definición de endpoints, autenticación, roles y validación
+middleware/    → JWT, roles, esquemas Joi, rate limiting
+controllers/   → reglas de negocio y transacciones
+utils/         → sincronización de alertas y utilidades compartidas
+config/db.js   → pool MySQL, SSL, reintentos y estado de salud
+server.js      → CORS, Helmet, compresión, health checks, Swagger, arranque/cierre
+```
+
+El frontend consume exclusivamente la API; **nunca** contiene credenciales de MySQL. La URL se configura con `VITE_API_URL`.
+
+Documentación ampliada: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+
+---
+
+## 📁 Estructura del repositorio
+
+```text
+Web_API_Hogar_Style/
+├── server.js                     # Entrada de la API
+├── config/db.js                  # Pool MySQL, SSL y estado de conexión
+├── controllers/                  # Lógica de negocio
+├── middleware/                   # auth, roles, validación Joi, rate limit
+├── routes/                       # Endpoints
+├── utils/alerts.js               # Sincronización de alertas de stock
+├── database/
+│   ├── create_database.sql       # Crea la base de datos (local)
+│   ├── schema.sql                # Tablas, índices, FKs y checks (idempotente)
+│   └── seed_demo.sql             # Datos de demostración (solo local)
+├── scripts/
+│   ├── crear-admin.js            # Provisión segura de administrador
+│   ├── export-db.js              # Respaldo lógico de datos
+│   └── import-db.js              # Restauración de datos
+├── tests/                        # Pruebas unitarias y de integración
+├── docs/
+│   ├── openapi.json              # Especificación OpenAPI 3
+│   ├── ARQUITECTURA.md
+│   ├── MANUAL_TECNICO.md
+│   ├── MANUAL_USUARIO.md
+│   ├── MATRIZ_PRUEBAS.md
+│   ├── DESPLIEGUE.md
+│   ├── INFORME_TECNICO_GA7-220501096-AA4-EV03.md
+│   └── capturas/                 # Evidencias gráficas
+├── frontend/                     # SPA React + Vite
+├── entrega/                      # Paquete de entrega y checklist
+├── netlify.toml                  # Configuración del frontend en Netlify
+├── render.yaml                   # Blueprint del backend en Render
+├── Procfile                      # Compatibilidad con PaaS tipo Heroku
+├── .env.example                  # Variables locales del backend
+├── .env.production.example       # Variables de producción del backend
+├── ENLACES_DESPLIEGUE.txt        # URLs y estado del despliegue
+└── README.md
+```
+
+---
+
+## ⚙️ Requisitos
+
+- Node.js **18 o superior** (recomendado 20/22).
+- npm 9+.
+- MySQL 8.x o MariaDB 10.4+ (XAMPP, Laragon, Docker o proveedor en la nube).
+- Git.
+- Opcional: Postman para probar la API.
+
+---
+
+## 🚀 Inicio rápido en local
+
+### 1. Clonar e instalar
+
+```bash
+git clone https://github.com/jchodigital-cell/api-hogar-style.git
+cd Web_API_Hogar_Style
+npm install
+```
+
+### 2. Configurar variables de entorno
+
+```bash
+copy .env.example .env
+```
+
+Edita `.env` con tus datos locales. Ejemplo mínimo para XAMPP:
+
+```env
+PORT=3000
+NODE_ENV=development
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=db_hogar_style
+JWT_SECRET=cambia-este-secreto-por-uno-aleatorio-de-32-o-mas-caracteres
+JWT_EXPIRES_IN=24h
+```
+
+Genera un secreto seguro con:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+### 3. Crear la base de datos
+
+**Opción A — scripts SQL (recomendado):**
+
+```bash
+mysql -u root -p < database/create_database.sql
+mysql -u root -p db_hogar_style < database/schema.sql
+```
+
+**Opción B — phpMyAdmin:** crea la base `db_hogar_style` e importa `database/schema.sql`.
+
+Datos demo **solo para desarrollo** (opcional):
+
+```bash
+mysql -u root -p db_hogar_style < database/seed_demo.sql
+```
+
+> Los datos demo crean `admin/admin123` y `vendedor1/vendedor123`. **No los uses en producción.** Para producción crea el administrador con `npm run db:admin`.
+
+### 4. Ejecutar el backend
+
+```bash
+npm run dev     # desarrollo con recarga automática
+# o
+npm start       # modo normal
+```
+
+Comprueba:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Respuesta esperada (resumen):
+
+```json
+{
+  "error": false,
+  "mensaje": "API y base de datos operativas.",
+  "datos": { "api": "ok", "base_datos": "ok", "version": "1.1.0" }
+}
+```
+
+### 5. Ejecutar el frontend
 
 ```bash
 cd frontend
@@ -99,481 +236,275 @@ copy .env.example .env
 npm run dev
 ```
 
-Abrir **http://localhost:5173** e ingresar con:
+Abre **http://localhost:5173**. En desarrollo, `VITE_API_URL=/api` usa el proxy de Vite hacia `http://localhost:3000`.
 
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| `admin` | `admin123` | administrador |
-| `vendedor1` | `vendedor123` | vendedor |
-
-Para producción:
+Compilación de producción:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Documentación detallada: [`frontend/README.md`](frontend/README.md).
+---
 
-### Identidad visual
+## 🔐 Variables de entorno
 
-| Color | Código | Uso |
-|---|---|---|
-| Azul corporativo | `#2C3E50` | Sidebar, topbar y títulos |
-| Blanco | `#FFFFFF` | Superficies y tarjetas |
-| Verde | `#27AE60` | Acciones afirmativas y stock disponible |
-| Rojo | `#E74C3C` | Errores, stock bajo y eliminación |
-| Gris | `#7F8C8D` | Texto secundario y metadatos |
+### Backend
+
+| Variable | Obligatoria | Descripción |
+|---|:---:|---|
+| `PORT` | No | Puerto HTTP (Render lo inyecta; default 3000) |
+| `NODE_ENV` | Recomendada | `development` o `production` |
+| `DATABASE_URL` | Producción* | Cadena `mysql://usuario:clave@host:puerto/base` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local* | Conexión por variables separadas |
+| `DB_SSL` | Nube | `true` en la mayoría de proveedores gestionados |
+| `DB_SSL_REJECT_UNAUTHORIZED` | No | `true` por defecto; permite usar el CA del proveedor |
+| `DB_SSL_CA` | No | Certificado CA (admite `\n`) |
+| `JWT_SECRET` | Sí en producción | Secreto aleatorio de ≥32 caracteres |
+| `JWT_EXPIRES_IN` | No | Vigencia del token (default `24h`) |
+| `BCRYPT_SALT_ROUNDS` | No | Coste de bcrypt (default 10) |
+| `CORS_ORIGINS` | Producción | Orígenes exactos separados por coma |
+| `CORS_ALLOW_NETLIFY` | No | Permite `https://*.netlify.app` (default `true`) |
+| `RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_MAX` | No | Límites de peticiones |
+
+\* Debe existir `DATABASE_URL` **o** las variables `DB_*`. Si `DATABASE_URL` está definida, tiene prioridad.
+
+Plantillas: [`.env.example`](.env.example) y [`.env.production.example`](.env.production.example).
+
+### Frontend
+
+| Variable | Descripción |
+|---|---|
+| `VITE_API_URL` | URL base de la API. Local: `/api`. Producción: `https://<backend>.onrender.com/api` |
+| `VITE_APP_NAME` | Nombre visible de la aplicación |
+| `VITE_REPO_URL` | Enlace al repositorio (opcional) |
+
+Plantilla: [`frontend/.env.example`](frontend/.env.example).
+
+> **Nunca** subas `.env` reales al repositorio. `.gitignore` excluye `.env`, `.env.*` (salvo los ejemplos), exportaciones SQL y `node_modules`.
 
 ---
 
-## ⚙️ Requisitos previos
+## 🗄️ Base de datos y migración
 
-Antes de ejecutar el proyecto, asegúrate de tener instalado:
+| Archivo | Uso |
+|---|---|
+| `database/create_database.sql` | Crea la base de datos local (solo desarrollo) |
+| `database/schema.sql` | Tablas, índices, claves foráneas y restricciones; idempotente |
+| `database/seed_demo.sql` | Datos de ejemplo; **no usar en producción** |
+| `scripts/export-db.js` | Exporta datos a `database/exports/` (excluido de Git) |
+| `scripts/import-db.js` | Importa un respaldo en la base configurada |
+| `scripts/crear-admin.js` | Crea o actualiza un administrador sin datos demo |
 
-- [Node.js](https://nodejs.org/) (v18 o superior)
-- [npm](https://www.npmjs.com/) (viene con Node.js)
-- [XAMPP](https://www.apachefriends.org/) con **MySQL** iniciado
-- [Postman](https://www.postman.com/) para probar los endpoints
-- [Git](https://git-scm.com/) para control de versiones
+Flujo recomendado para producción:
+
+```bash
+# 1. Crear el esquema en la base gestionada
+mysql -h <host> -u <usuario> -p <base> < database/schema.sql
+
+# 2. Crear el administrador con variables de entorno
+ADMIN_USUARIO=admin ADMIN_PASSWORD='<clave-segura>' ADMIN_EMAIL=admin@dominio.com npm run db:admin
+
+# 3. (Opcional) Migrar datos existentes
+npm run db:export
+CONFIRM_IMPORT=si DATABASE_URL='mysql://...' npm run db:import -- database/exports/<archivo>.sql
+```
+
+Detalle completo en [`docs/MANUAL_TECNICO.md`](docs/MANUAL_TECNICO.md).
 
 ---
 
-## 🚀 Instalación y configuración
+## 🔌 API REST
 
-### 1. Clonar o crear el proyecto
+- URL local: `http://localhost:3000`
+- Swagger UI: `http://localhost:3000/api/docs`
+- OpenAPI JSON: `http://localhost:3000/api/openapi.json`
+- Health check: `GET /health` o `GET /api/health`
 
-Si usas GitHub, clona el repositorio. Si no, copia los archivos en la carpeta:
+### Resumen de endpoints
 
-```
-C:\Users\jchod\OneDrive\Desktop\Web_API_Hogar_Style
-```
+| Recurso | Endpoints |
+|---|---|
+| Autenticación | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Productos | `GET /api/productos`, `GET /api/productos/:id`, `POST /api/productos`, `PUT /api/productos/:id`, `DELETE /api/productos/:id` |
+| Inventario | `POST /api/inventario/entrada`, `POST /api/inventario/salida`, `GET /api/inventario/actual`, `GET /api/inventario/movimientos` |
+| Alertas | `GET /api/alertas/activas`, `POST /api/alertas/configurar`, `PUT /api/alertas/:id/resolver` |
+| Reportes | `GET /api/reportes/inventario`, `GET /api/reportes/mas-vendidos?dias=30` |
+| Categorías | `GET /api/categorias`, `PUT /api/categorias/:nombre`, `DELETE /api/categorias/:nombre` |
+| Usuarios | `GET/POST /api/usuarios`, `PUT/DELETE /api/usuarios/:id` |
 
-### 2. Instalar dependencias
-
-Abre una terminal en la carpeta del proyecto y ejecuta:
-
-```bash
-npm install
-```
-
-Esto instalará: `express`, `mysql2`, `dotenv`, `bcryptjs`, `jsonwebtoken`, `cors`, `joi` y `nodemon` (dev).
-
-### 3. Configurar variables de entorno
-
-Copia el archivo de ejemplo y crea tu `.env`:
+### Ejemplo de login
 
 ```bash
-copy .env.example .env
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d "{\"usuario\":\"admin\",\"password\":\"admin123\"}"
 ```
 
-Edita el archivo `.env` con tus credenciales de XAMPP:
+Usa el token en las rutas protegidas:
+
+```bash
+curl http://localhost:3000/api/productos \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+Reglas destacadas:
+
+- El registro público **siempre** crea rol `vendedor`; los roles privilegiados se asignan desde `/api/usuarios` o con `scripts/crear-admin.js`.
+- Las entradas/salidas se ejecutan en transacción con bloqueo de fila y crean movimientos de kardex.
+- Los cambios directos de stock desde productos generan un movimiento de ajuste.
+- Las alertas se crean/resuelven automáticamente según `stock_actual <= stock_minimo`.
+- Los errores de validación responden `400`; falta de token `401`; rol insuficiente `403`; conflictos de SKU `409`.
+
+---
+
+## 🧪 Pruebas
+
+```bash
+npm test                # 32 pruebas (unitarias + integración si la API está activa)
+```
+
+- **Unitarias:** esquemas Joi (`tests/validacion.test.js`) y reglas de alertas con conexión simulada (`tests/alertas.test.js`).
+- **Integración:** health, Swagger, autenticación, roles, CRUD de producto, duplicados, validaciones y reportes (`tests/api.test.js`). Se **omiten automáticamente** si la API no está disponible.
+
+Variables opcionales para integración:
 
 ```env
-PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=db_hogar_style
-JWT_SECRET=hogar_style_secreto_2024
-JWT_EXPIRES_IN=24h
+API_BASE_URL=http://localhost:3000
+TEST_ADMIN_USER=admin
+TEST_ADMIN_PASSWORD=admin123
+TEST_VENDOR_USER=vendedor1
+TEST_VENDOR_PASSWORD=vendedor123
 ```
 
-> ⚠️ En XAMPP, por defecto `DB_USER=root` y `DB_PASSWORD` está vacío.
+> Por seguridad, las pruebas de integración solo se ejecutan contra `localhost`/`127.0.0.1`. Para apuntar a un entorno remoto de pruebas, define además `RUN_INTEGRATION_TESTS=true` (crean y desactivan un producto temporal).
+
+La matriz completa de pruebas ejecutadas está en [`docs/MATRIZ_PRUEBAS.md`](docs/MATRIZ_PRUEBAS.md).
 
 ---
 
-## 🗄️ Base de datos MySQL (XAMPP)
+## 🛡️ Seguridad implementada
 
-### Paso 1: Iniciar XAMPP
+- Contraseñas con **bcrypt**; nunca se almacenan en texto plano.
+- **JWT** firmado y validación del usuario/rol/estado **contra la base de datos** en cada petición.
+- **Helmet**, CORS por lista blanca, compresión y límite de tamaño de payload.
+- **Rate limiting** global y específico para autenticación.
+- **Validación Joi** con `stripUnknown` en todos los endpoints de escritura.
+- **Transacciones** y bloqueo de filas para evitar condiciones de carrera en inventario.
+- Registro público limitado a `vendedor`; provisión de administradores controlada.
+- Errores internos ocultos en producción; logs sin secretos.
+- `.gitignore` excluye secretos, respaldos y artefactos.
+- En producción, la API **no arranca** con un `JWT_SECRET` débil o ausente.
 
-Abre el panel de control de XAMPP e inicia:
-- **Apache**
-- **MySQL**
+---
 
-### Paso 2: Importar el esquema
+## ☁️ Despliegue
 
-1. Abre tu navegador y ve a: `http://localhost/phpmyadmin`
-2. Crea una nueva base de datos llamada `db_hogar_style`
-3. Importa el archivo: `database/schema.sql`
+La configuración está preparada, pero **el despliegue público aún no se ha ejecutado** porque requiere autorización y credenciales de los proveedores.
 
-El esquema crea las siguientes tablas:
+| Servicio | Archivo | Configuración |
+|---|---|---|
+| Netlify (frontend) | `netlify.toml` | `base=frontend`, build `npm ci && npm run build`, SPA redirect, cabeceras de seguridad |
+| Render (backend) | `render.yaml` | Web service Node, health check `/health`, variables de entorno |
+| MySQL gestionado | — | Compatible con `DATABASE_URL` + SSL |
 
-| Tabla | Descripción |
-|-------|-------------|
-| `usuarios` | Usuarios del sistema (autenticación) |
-| `productos` | Catálogo de productos de la miscelánea |
-| `movimientos_inventario` | Entradas y salidas de productos (kardex) |
-| `alertas_inventario` | Alertas de stock mínimo activas/resueltas |
+Variables mínimas en Render:
 
-El esquema incluye **datos de ejemplo** para probar rápidamente:
+```env
+NODE_ENV=production
+DATABASE_URL=mysql://usuario:clave@host:puerto/base
+DB_SSL=true
+JWT_SECRET=<secreto-aleatorio-de-32+-caracteres>
+CORS_ORIGINS=https://<sitio>.netlify.app
+```
 
-| Usuario | Contraseña | Rol |
-|---------|------------|-----|
-| `admin` | `admin123` | administrador |
-| `vendedor1` | `vendedor123` | vendedor |
+Variable mínima en Netlify:
 
-### Paso 3: Ejecutar el servidor
+```env
+VITE_API_URL=https://<backend>.onrender.com/api
+```
+
+Guía paso a paso: [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md). Estado y URLs: [`ENLACES_DESPLIEGUE.txt`](ENLACES_DESPLIEGUE.txt).
+
+---
+
+## 📚 Documentación
+
+| Documento | Contenido |
+|---|---|
+| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Componentes, capas, modelo de datos, flujos y decisiones |
+| [`docs/MANUAL_TECNICO.md`](docs/MANUAL_TECNICO.md) | Instalación, configuración, operación y mantenimiento |
+| [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) | Guía funcional por rol y módulo |
+| [`docs/MATRIZ_PRUEBAS.md`](docs/MATRIZ_PRUEBAS.md) | Casos, resultados y evidencias |
+| [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) | Netlify, Render, MySQL, CORS y verificación |
+| [`docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md`](docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md) | Informe técnico de la evidencia SENA |
+| [`frontend/README.md`](frontend/README.md) | Documentación específica del cliente React |
+| [`entrega/LEEME_PRIMERO.md`](entrega/LEEME_PRIMERO.md) | Índice del paquete de entrega |
+
+### Capturas
+
+Las evidencias gráficas están en [`docs/capturas/`](docs/capturas/): login, dashboard, productos, categorías, inventario, entradas, salidas, alertas, reportes, usuarios, configuración, 404, 403 y vistas móviles.
+
+---
+
+## 🔄 Control de versiones
 
 ```bash
-# Modo producción
-npm start
-
-# Modo desarrollo (con nodemon, reinicia automáticamente)
-npm run dev
-```
-
-Verás en consola:
-
-```
-================================================
-🚀 Servidor API Hogar Style en ejecución
-   Local:   http://localhost:3000
-   Entorno: development
-   Base de datos: localhost:3306/db_hogar_style
-================================================
-[DB] ✅ Conexión exitosa a MySQL (XAMPP)
-```
-
----
-
-## 🔑 Endpoints de la API
-
-Base URL: `http://localhost:3000`
-
-### 1. Autenticación
-
-#### Registro de usuario
-```http
-POST /api/auth/register
-Content-Type: application/json
-
-{
-  "nombre": "Juan Pérez",
-  "email": "juan@email.com",
-  "usuario": "juanp",
-  "password": "123456",
-  "rol": "vendedor"
-}
-```
-**Respuesta exitosa:** `201 Created` - Usuario registrado satisfactoriamente.
-
-#### Inicio de sesión
-```http
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "usuario": "admin",
-  "password": "admin123"
-}
-```
-
-**Respuesta si autenticación correcta:**
-```json
-{
-  "error": false,
-  "mensaje": "Autenticación satisfactoria.",
-  "datos": {
-    "id": 1,
-    "nombre": "Administrador Sistema",
-    "usuario": "admin",
-    "rol": "administrador",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expira_en": "24h"
-  }
-}
-```
-
-**Respuesta si error en autenticación:**
-```json
-{
-  "error": true,
-  "mensaje": "Error en la autenticación: usuario o contraseña incorrectos."
-}
-```
-
----
-
-### 2. Gestión de Productos
-
-Todos requieren token JWT excepto `GET /api/productos`.
-
-#### Registrar producto
-```http
-POST /api/productos
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "codigo": "PROD-006",
-  "nombre": "Jabón para Platos 750ml",
-  "descripcion": "Jabón líquido concentrado",
-  "categoria": "Limpieza",
-  "precio_unitario": 3.20,
-  "stock_actual": 20,
-  "stock_minimo": 5
-}
-```
-
-#### Actualizar producto
-```http
-PUT /api/productos/:id
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "precio_unitario": 3.50,
-  "stock_minimo": 8
-}
-```
-
-#### Eliminar producto
-```http
-DELETE /api/productos/:id
-Authorization: Bearer <token>
-```
-*Nota: Elimina lógicamente (cambia estado a inactivo).*
-
-#### Listar productos
-```http
-GET /api/productos
-Authorization: Bearer <token>
-```
-
----
-
-### 3. Gestión de Inventario
-
-#### Registrar entrada de producto
-```http
-POST /api/inventario/entrada
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "producto_id": 1,
-  "cantidad": 10,
-  "motivo": "Compra al proveedor",
-  "usuario_id": 1
-}
-```
-
-#### Registrar salida de producto
-```http
-POST /api/inventario/salida
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "producto_id": 1,
-  "cantidad": 3,
-  "motivo": "Venta a cliente",
-  "usuario_id": 1
-}
-```
-*Valida que haya stock suficiente. Si no, devuelve error 409.*
-
-#### Consultar inventario actual
-```http
-GET /api/inventario/actual
-Authorization: Bearer <token>
-```
-*Devuelve todos los productos con su stock actual e indica cuáles están bajo stock mínimo.*
-
----
-
-### 4. Alertas y Reportes
-
-#### Configurar alerta de stock mínimo
-```http
-POST /api/alertas/configurar
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "producto_id": 2,
-  "stock_minimo": 10
-}
-```
-
-#### Ver alertas activas
-```http
-GET /api/alertas/activas
-Authorization: Bearer <token>
-```
-
-#### Generar reporte de inventario
-```http
-GET /api/reportes/inventario
-Authorization: Bearer <token>
-```
-
-#### Generar reporte de productos más vendidos
-```http
-GET /api/reportes/mas-vendidos?dias=30
-Authorization: Bearer <token>
-```
-
----
-
-## 📮 Colección de Postman
-
-Incluida en: `postman/Hogar_Style_API.postman_collection.json`
-
-### Cómo importarla
-
-1. Abre **Postman**.
-2. Haz clic en **Import** (arriba a la izquierda).
-3. Selecciona el archivo `Hogar_Style_API.postman_collection.json`.
-4. La colección aparecerá en tu barra lateral.
-
-### Variables de entorno en Postman
-
-Crea un entorno con estas variables:
-
-| Variable | Valor ejemplo |
-|----------|---------------|
-| `baseUrl` | `http://localhost:3000` |
-| `token` | (dejar vacío, se llena tras el login) |
-
-### Flujo recomendado de pruebas
-
-1. **POST /api/auth/register** - Crear un usuario de prueba.
-2. **POST /api/auth/login** - Iniciar sesión y copiar el `token`.
-3. En Postman, configura la variable `token` con el valor obtenido.
-4. Prueba las rutas protegidas (productos, inventario, alertas, reportes) enviando el token en el encabezado `Authorization: Bearer {{token}}`.
-
----
-
-## 📁 Estructura del proyecto
-
-```text
-Web_API_Hogar_Style/
-├── .env.example                    # Ejemplo de variables de entorno del backend
-├── .gitignore                      # Archivos ignorados por Git
-├── package.json                    # Dependencias y scripts del backend
-├── README.md                       # Documentación general
-├── server.js                       # Punto de entrada de la API
-├── config/
-│   └── db.js                       # Conexión a MySQL (pool de conexiones)
-├── controllers/
-│   ├── authController.js           # Registro y login
-│   ├── productController.js        # CRUD de productos
-│   ├── inventoryController.js      # Entradas, salidas y alertas automáticas
-│   ├── movementController.js       # Historial de movimientos
-│   ├── alertsReportsController.js  # Alertas y reportes
-│   ├── alertController.js          # Resolución manual de alertas
-│   ├── categoryController.js       # Categorías derivadas de productos
-│   └── userController.js           # Administración de usuarios
-├── middleware/
-│   ├── authMiddleware.js           # Verificación de token JWT
-│   └── roleMiddleware.js           # Autorización por roles
-├── routes/
-│   ├── authRoutes.js
-│   ├── productRoutes.js
-│   ├── inventoryRoutes.js
-│   ├── alertsReportsRoutes.js
-│   ├── categoryRoutes.js
-│   └── userRoutes.js
-├── database/
-│   └── schema.sql                  # Esquema SQL de MySQL (XAMPP)
-├── postman/
-│   └── Hogar_Style_API.postman_collection.json
-├── frontend/                       # Cliente React JS (GA7-220501096-AA4-EV03)
-│   ├── src/
-│   │   ├── components/             # UI reutilizable y layout
-│   │   ├── pages/                  # Módulos funcionales
-│   │   ├── services/               # Consumo de la API con Axios
-│   │   ├── hooks/, context/, config/, utils/, styles/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── vite.config.js
-│   ├── package.json
-│   └── README.md
-└── docs/
-    ├── INFORME_TECNICO_GA7-220501096-AA4-EV03.md
-    └── capturas/                   # Evidencias gráficas
-```
-
-Todos los archivos de código contienen **comentarios explicativos** en español.
-
----
-
-## 📚 Documentación y capturas
-
-- **Informe técnico de la evidencia GA7-220501096-AA4-EV03:** [`docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md`](docs/INFORME_TECNICO_GA7-220501096-AA4-EV03.md)
-- **Capturas de pantalla:** [`docs/capturas/`](docs/capturas/)
-- **Documentación del Front-End:** [`frontend/README.md`](frontend/README.md)
-
----
-
-## 🔄 Control de versiones (GitHub)
-
-El proyecto debe versionarse con Git y subirse a GitHub.
-
-### Comandos iniciales
-
-```bash
-# Inicializar repositorio Git
-git init
-
-# Agregar todos los archivos
+git status
 git add .
-
-# Primer commit
-git commit -m "feat: versión inicial API Hogar Style - autenticación, productos, inventario, alertas y reportes"
-
-# Agregar repositorio remoto (reemplaza TU_USUARIO y TU_REPO)
-git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-
-# Subir a GitHub
-git branch -M main
-git push -u origin main
+git commit -m "feat: endurecimiento, documentación y preparación de despliegue"
+git push origin main
 ```
 
-### Flujo de trabajo sugerido
+Repositorio: `https://github.com/jchodigital-cell/api-hogar-style.git`
 
-1. Crea una rama para cada funcionalidad: `git checkout -b feature/autenticacion`
-2. Realiza commits descriptivos: `git commit -m "fix: validar stock insuficiente en salida"`
-3. Haz pull request a `main` antes de fusionar.
-4. Etiqueta versiones: `git tag v1.0.0`
+Convenciones sugeridas: `feat:`, `fix:`, `docs:`, `test:`, `chore:`. No se versionan `.env`, respaldos SQL ni `node_modules`.
 
 ---
 
-## ✅ Lista de verificación del proyecto
+## ✅ Checklist del proyecto
 
-- [x] API desarrollada en Node.js con Express.js
-- [x] Base de datos MySQL (XAMPP) con esquema SQL
-- [x] Registro e inicio de sesión de usuarios
-- [x] Mensaje de autenticación satisfactoria / error de autenticación
-- [x] Gestión de productos (registrar, actualizar, eliminar)
-- [x] Gestión de inventario (entrada, salida, consultar actual)
-- [x] Alertas de inventario mínimo
-- [x] Reportes (inventario, productos más vendidos)
-- [x] Autenticación con JWT para rutas protegidas
-- [x] **Front-End en React JS con Vite, React Router y Axios**
-- [x] **Módulos de login, dashboard, productos, categorías, inventario, alertas, reportes y usuarios**
-- [x] **Rutas protegidas por sesión y por rol (403/404)**
-- [x] **Diseño responsivo con la identidad visual de Hogar Style**
-- [x] **Consumo real de la API REST, sin datos simulados ni credenciales de MySQL en el cliente**
-- [x] **Validaciones, estados de carga, confirmaciones y manejo de errores**
-- [x] **Capturas de pantalla e informe técnico en `docs/`**
-- [x] Código con comentarios en español y JSDoc en módulos reutilizables
-- [x] Colección de Postman incluida
-- [x] Documentación completa (README raíz y README del Front-End)
-- [x] Archivos listos para versionar en GitHub
+- [x] API REST con autenticación JWT y roles.
+- [x] CRUD de productos y categorías.
+- [x] Entradas, salidas, kardex e inventario actual.
+- [x] Alertas automáticas de stock mínimo.
+- [x] Reportes de inventario y más vendidos.
+- [x] Administración de usuarios.
+- [x] Front-End React con rutas protegidas, 403/404 y diseño responsivo.
+- [x] Validaciones, transacciones y manejo de errores.
+- [x] Swagger/OpenAPI.
+- [x] Pruebas automatizadas.
+- [x] Documentación técnica y manuales.
+- [x] Configuración de Netlify, Render y MySQL en la nube.
+- [ ] Aprovisionar MySQL gestionado.
+- [ ] Desplegar backend en Render.
+- [ ] Desplegar frontend en Netlify.
+- [ ] Publicar URLs reales en `ENLACES_DESPLIEGUE.txt`.
+
+---
+
+## 🧰 Solución de problemas
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| `/health` devuelve 503 | MySQL detenido o credenciales incorrectas | Inicia MySQL y revisa `.env` / `DATABASE_URL` |
+| Error CORS en el navegador | Origen no incluido en `CORS_ORIGINS` | Agrega el dominio exacto en Render y reinicia |
+| El frontend llama a `localhost` en producción | `VITE_API_URL` no configurada | Configúrala en Netlify y vuelve a desplegar |
+| 401 al usar la API | Token ausente, vencido o usuario inactivo | Inicia sesión de nuevo |
+| 403 en operaciones | Rol insuficiente | Usa una cuenta con permisos |
+| `ER_ACCESS_DENIED_ERROR` | Usuario/clave de BD incorrectos | Verifica variables de conexión |
+| El build de Netlify falla | Variables o `base` incorrectos | Revisa `netlify.toml` y logs del build |
 
 ---
 
 ## 👨‍💻 Autor y licencia
 
-**Proyecto formativo:** Sistema de Control de Inventarios - Miscelánea Hogar Style
+**Proyecto formativo:** Sistema de Control de Inventarios — Miscelánea Hogar Style
 
-**Tecnologías:** Node.js, Express.js, MySQL, JWT, bcrypt, React JS, Vite, React Router, Axios, Postman y GitHub.
+**Aprendiz:** Juan Carlos Hernández Olivar
+
+**Programa:** Análisis y Desarrollo de Software (ADSO) — SENA
 
 **Licencia:** MIT
 
----
-
-> 💡 **Tip:** Si tienes problemas de conexión con MySQL, verifica que XAMPP esté ejecutándose y que el puerto 3306 esté libre. Para reiniciar MySQL en XAMPP, detén el servicio y vuelve a iniciarlo desde el panel de control.
+> Las credenciales de demostración (`admin/admin123`, `vendedor1/vendedor123`) existen únicamente en `database/seed_demo.sql` para entornos locales. Cámbialas antes de cualquier uso real.

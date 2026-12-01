@@ -1,6 +1,6 @@
 # 🖥️ Front-End React JS — Sistema de Control de Inventarios Hogar Style
 
-Aplicación web desarrollada con **React JS 18**, **Vite**, **React Router 6** y **Axios** para consumir la API REST existente del Sistema de Control de Inventarios de la Miscelánea **Hogar Style**.
+Aplicación web desarrollada con **React JS 18**, **Vite**, **React Router 7** y **Axios** para consumir la API REST existente del Sistema de Control de Inventarios de la Miscelánea **Hogar Style**.
 
 > **Evidencia SENA:** GA7-220501096-AA4-EV03 · Construcción del Front-End con React JS.
 > **Alcance:** este directorio contiene únicamente el cliente web. El backend Node.js/Express/MySQL permanece en la raíz del repositorio y no fue reemplazado.
@@ -49,8 +49,8 @@ Construir la interfaz de usuario del sistema de inventarios aplicando los concep
 |---|---:|---|
 | React JS | 18.3 | Biblioteca de interfaz basada en componentes |
 | React DOM | 18.3 | Renderizado en el navegador |
-| Vite | 5.4 | Servidor de desarrollo y empaquetado |
-| React Router DOM | 6.30 | Navegación SPA y rutas protegidas |
+| Vite | 7.3 | Servidor de desarrollo y empaquetado |
+| React Router DOM | 7.18 | Navegación SPA y rutas protegidas |
 | Axios | 1.7 | Cliente HTTP con interceptores |
 | Lucide React | 0.468 | Iconografía SVG |
 | CSS3 | — | Sistema de diseño propio con variables CSS |
@@ -63,14 +63,14 @@ No se utilizan frameworks CSS ni bibliotecas de gráficos: los estilos y las vis
 ## ✅ Requisitos previos
 
 - Node.js 18 o superior y npm.
-- XAMPP con **MySQL** iniciado y la base de datos `db_hogar_style` importada.
-- API REST del proyecto ejecutándose en `http://localhost:3000`.
+- MySQL/MariaDB local (XAMPP, Laragon, Docker) o una base gestionada en la nube.
+- API REST del proyecto ejecutándose en `http://localhost:3000` (o su URL pública).
 - Git (recomendado).
 
 Verifica la API antes de iniciar el frontend:
 
 ```bash
-curl http://localhost:3000/api/health
+curl http://localhost:3000/health
 ```
 
 Respuesta esperada:
@@ -127,6 +127,38 @@ npm run preview
 
 El resultado se genera en `frontend/dist/` (ignorado por Git).
 
+### 6. Desplegar en Netlify
+
+El repositorio incluye [`../netlify.toml`](../netlify.toml) con:
+
+- `base = "frontend"`.
+- Build `npm ci && npm run build`.
+- Publicación en `dist`.
+- Redirección SPA (`/* → /index.html`).
+- Cabeceras de seguridad y caché de assets.
+
+En Netlify:
+
+1. Importa el repositorio.
+2. Configura la variable de entorno:
+   ```env
+   VITE_API_URL=https://<backend>.onrender.com/api
+   ```
+3. Despliega.
+4. Verifica login, recarga de rutas profundas y CORS.
+
+> El despliegue público está pendiente de aprovisionamiento. Consulta [`../docs/DESPLIEGUE.md`](../docs/DESPLIEGUE.md) y [`../ENLACES_DESPLIEGUE.txt`](../ENLACES_DESPLIEGUE.txt).
+
+### 7. Pruebas del sistema
+
+Desde la raíz del repositorio:
+
+```bash
+npm test
+```
+
+Incluye pruebas unitarias y de integración. La compilación del frontend se valida con `npm run build`.
+
 ### Scripts disponibles
 
 | Script | Descripción |
@@ -144,12 +176,20 @@ Archivo `frontend/.env` (no se versiona):
 ```env
 VITE_API_URL=/api
 VITE_APP_NAME=Sistema de Control de Inventarios - Hogar Style
+VITE_REPO_URL=https://github.com/jchodigital-cell/api-hogar-style
 ```
 
 | Variable | Descripción |
 |---|---|
-| `VITE_API_URL` | URL base de la API. Con `/api` se usa el proxy de Vite; también admite `http://localhost:3000/api`. |
+| `VITE_API_URL` | URL base de la API. Con `/api` se usa el proxy de Vite; también admite `http://localhost:3000/api` o `https://<backend>.onrender.com/api`. |
 | `VITE_APP_NAME` | Nombre visible de la aplicación. |
+| `VITE_REPO_URL` | Enlace al repositorio (opcional). |
+
+En producción (Netlify) la única variable imprescindible es:
+
+```env
+VITE_API_URL=https://<backend>.onrender.com/api
+```
 
 > ⚠️ **Nunca** se incluyen credenciales de MySQL, `JWT_SECRET` ni contraseñas en el frontend. Vite solo expone variables con prefijo `VITE_`, y el navegador únicamente recibe el token JWT de la sesión.
 
@@ -172,6 +212,8 @@ server: {
 | `vendedor1` | `vendedor123` | vendedor |
 
 La pantalla de login muestra accesos rápidos de demostración que rellenan el formulario; el ingreso siempre se valida contra `POST /api/auth/login`.
+
+> Estas cuentas provienen de `database/seed_demo.sql` y son **solo para desarrollo local**. En producción deben eliminarse o cambiarse, y el administrador se crea con `npm run db:admin`.
 
 > Las contraseñas de demostración fueron regeneradas con bcrypt en la base de datos para que los hashes del esquema semilla sean válidos.
 

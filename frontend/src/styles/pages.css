@@ -1085,6 +1085,10 @@
   margin-top: 1px;
 }
 
+.settings-note span {
+  min-width: 0;
+}
+
 .connection-status {
   display: flex;
   align-items: center;

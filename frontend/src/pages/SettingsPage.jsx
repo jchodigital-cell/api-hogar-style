@@ -112,7 +112,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <dt>Base de datos</dt>
-              <dd>MySQL (XAMPP / phpMyAdmin)</dd>
+              <dd>MySQL / MariaDB (local o nube)</dd>
             </div>
             <div>
               <dt>URL de la API</dt>
@@ -126,8 +126,10 @@ export default function SettingsPage() {
 
           <div className="settings-note">
             <ShieldCheck size={16} aria-hidden="true" />
-            El Front-End solo consume la API REST. Las credenciales de MySQL permanecen en el
-            archivo <code>.env</code> del backend y nunca se incluyen en el navegador.
+            <span>
+              El Front-End solo consume la API REST. Las credenciales de MySQL permanecen en el
+              archivo <code>.env</code> del backend y nunca se incluyen en el navegador.
+            </span>
           </div>
         </Card>
 
@@ -285,8 +287,10 @@ export default function SettingsPage() {
 
           <div className="settings-note">
             <ExternalLink size={16} aria-hidden="true" />
-            Para ejecutar el proyecto: <code>npm run dev</code> en el backend y en la carpeta
-            <code>frontend</code>. Consulta el informe técnico para el paso a paso completo.
+            <span>
+              Para ejecutar el proyecto: <code>npm run dev</code> en el backend y en la carpeta{' '}
+              <code>frontend</code>. Consulta el informe técnico para el paso a paso completo.
+            </span>
           </div>
         </Card>
       </div>
