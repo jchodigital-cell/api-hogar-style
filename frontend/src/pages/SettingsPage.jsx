@@ -261,7 +261,7 @@ export default function SettingsPage() {
               <span className="about-grid__icon"><BookOpen size={18} /></span>
               <div>
                 <strong>Documentación</strong>
-                <p>Consulta el informe técnico y el README del proyecto.</p>
+                <p>Consulta la documentación técnica y el README del proyecto.</p>
               </div>
             </div>
             <div className="about-grid__item">
@@ -284,7 +284,7 @@ export default function SettingsPage() {
             <ExternalLink size={16} aria-hidden="true" />
             <span>
               Para ejecutar el proyecto: <code>npm run dev</code> en el backend y en la carpeta{' '}
-              <code>frontend</code>. Consulta el informe técnico para el paso a paso completo.
+              <code>frontend</code>. Consulta la documentación técnica para el paso a paso completo.
             </span>
           </div>
         </Card>
