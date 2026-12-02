@@ -21,7 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { NAVIGATION_SECTIONS } from '../../config/navigation';
-import { APP_NAME, APP_SUBTITLE, APP_VERSION, SENA_EVIDENCE, ROLE_LABELS } from '../../config/constants';
+import { APP_NAME, APP_SUBTITLE, APP_VERSION, ROLE_LABELS } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../ui/Avatar';
 
@@ -123,7 +123,7 @@ export default function Sidebar({ open, onClose, lowStockCount = 0 }) {
           </button>
         </div>
         <p className="sidebar__version">
-          v{APP_VERSION} · {SENA_EVIDENCE}
+          v{APP_VERSION}
         </p>
       </footer>
     </aside>

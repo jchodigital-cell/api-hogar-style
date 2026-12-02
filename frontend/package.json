@@ -2,7 +2,7 @@
   "name": "hogar-style-frontend",
   "private": true,
   "version": "1.1.0",
-  "description": "Front-End en React JS del Sistema de Control de Inventarios - Miscelánea Hogar Style (SENA GA7-220501096-AA4-EV03)",
+  "description": "Front-End en React JS del Sistema de Control de Inventarios - Miscelánea Hogar Style",
   "type": "module",
   "scripts": {
     "dev": "vite",

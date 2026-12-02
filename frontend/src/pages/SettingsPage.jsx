@@ -33,8 +33,7 @@ import {
   APP_NAME,
   APP_VERSION,
   ROLE_DESCRIPTIONS,
-  ROLE_LABELS,
-  SENA_EVIDENCE
+  ROLE_LABELS
 } from '../config/constants';
 import { fechaExpiracionToken } from '../utils/jwt';
 import { formatDateTime } from '../utils/formatters';
@@ -97,10 +96,6 @@ export default function SettingsPage() {
             <div>
               <dt>Versión</dt>
               <dd>v{APP_VERSION}</dd>
-            </div>
-            <div>
-              <dt>Evidencia SENA</dt>
-              <dd>{SENA_EVIDENCE}</dd>
             </div>
             <div>
               <dt>Front-End</dt>
@@ -253,13 +248,13 @@ export default function SettingsPage() {
           </div>
         </Card>
 
-        <Card title="Acerca de la evidencia" subtitle="Proyecto formativo SENA" className="settings-grid__wide">
+        <Card title="Acerca del proyecto" subtitle="Sistema de Control de Inventarios · Hogar Style" className="settings-grid__wide">
           <div className="about-grid">
             <div className="about-grid__item">
               <span className="about-grid__icon"><Info size={18} /></span>
               <div>
-                <strong>Código de evidencia</strong>
-                <p>{SENA_EVIDENCE} · Componente Front-End con React JS</p>
+                <strong>Proyecto</strong>
+                <p>Sistema de Control de Inventarios · Componente Front-End con React JS</p>
               </div>
             </div>
             <div className="about-grid__item">

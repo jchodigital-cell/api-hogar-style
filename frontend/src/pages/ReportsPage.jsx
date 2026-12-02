@@ -42,7 +42,7 @@ import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
 import Skeleton from '../components/ui/Skeleton';
 import ProgressBar from '../components/ui/ProgressBar';
-import { APP_NAME, SENA_EVIDENCE } from '../config/constants';
+import { APP_NAME } from '../config/constants';
 
 const PERIODOS = [
   { value: 7, label: '7 días' },
@@ -217,7 +217,7 @@ export default function ReportsPage() {
                   <h2>{APP_NAME} · {subtituloReporte}</h2>
                   <p>
                     Generado el {formatDateTime(inventario.data?.fecha_generacion)} por{' '}
-                    {user?.nombre} · Evidencia {SENA_EVIDENCE}
+                    {user?.nombre}
                   </p>
                 </div>
                 <span className="report-print-header__brand">HS</span>
@@ -332,7 +332,7 @@ export default function ReportsPage() {
                 <h2>{APP_NAME} · {subtituloReporte}</h2>
                 <p>
                   Generado el {formatDateTime(masVendidos.data?.fecha_generacion)} por{' '}
-                  {user?.nombre} · Evidencia {SENA_EVIDENCE}
+                  {user?.nombre}
                 </p>
               </div>
               <span className="report-print-header__brand">HS</span>

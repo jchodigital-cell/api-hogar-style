@@ -221,27 +221,29 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="login-demo">
-            <p className="login-demo__label">Credenciales de demostración</p>
-            <div className="login-demo__buttons">
-              {CREDENCIALES_DEMO.map((credencial) => (
-                <button
-                  key={credencial.usuario}
-                  type="button"
-                  className="login-demo__button"
-                  onClick={() => usarCredencialesDemo(credencial)}
-                >
-                  <strong>{credencial.label}</strong>
-                  <span>
-                    {credencial.usuario} / {credencial.password}
-                  </span>
-                </button>
-              ))}
+          {import.meta.env.DEV && (
+            <div className="login-demo">
+              <p className="login-demo__label">Credenciales de demostración (solo desarrollo local)</p>
+              <div className="login-demo__buttons">
+                {CREDENCIALES_DEMO.map((credencial) => (
+                  <button
+                    key={credencial.usuario}
+                    type="button"
+                    className="login-demo__button"
+                    onClick={() => usarCredencialesDemo(credencial)}
+                  >
+                    <strong>{credencial.label}</strong>
+                    <span>
+                      {credencial.usuario} / {credencial.password}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="login-card__legal">
-            © {new Date().getFullYear()} Miscelánea Hogar Style · Proyecto formativo SENA
+            © {new Date().getFullYear()} Miscelánea Hogar Style
           </p>
         </div>
       </section>

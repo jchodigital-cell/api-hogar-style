@@ -13,7 +13,7 @@ import Topbar from './Topbar';
 import { useApiData } from '../../hooks/useApiData';
 import { obtenerInventarioActual } from '../../services/inventoryService';
 import { usePreferences } from '../../context/PreferencesContext';
-import { APP_VERSION, SENA_EVIDENCE } from '../../config/constants';
+import { APP_VERSION } from '../../config/constants';
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -65,7 +65,7 @@ export default function AppLayout() {
           </main>
           <footer className="app-footer">
             <span>
-              Sistema de Control de Inventarios · {SENA_EVIDENCE} · v{APP_VERSION}
+              Sistema de Control de Inventarios · v{APP_VERSION}
             </span>
             <span>Desarrollado con React JS + API REST + MySQL</span>
           </footer>
